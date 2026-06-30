@@ -1,0 +1,79 @@
+<div class="ai-dashboard-container">
+  <div class="page-header">
+    <h1>AI Assistant Center</h1>
+    <p class="subtitle">Manage your virtual assistant settings and conversation history.</p>
+  </div>
+
+  <div class="actions-grid">
+    <mat-card class="action-card" (click)="openChat()">
+      <mat-card-header>
+        <div mat-card-avatar class="card-icon">
+          <mat-icon>chat</mat-icon>
+        </div>
+        <mat-card-title>Start Conversation</mat-card-title>
+        <mat-card-subtitle>Talk to the FTN AI Assistant right now</mat-card-subtitle>
+      </mat-card-header>
+    </mat-card>
+
+    <mat-card class="action-card" (click)="loadSessions()">
+      <mat-card-header>
+        <div mat-card-avatar class="card-icon history-icon">
+          <mat-icon>history</mat-icon>
+        </div>
+        <mat-card-title>Refresh History</mat-card-title>
+        <mat-card-subtitle>Sync your latest conversations</mat-card-subtitle>
+      </mat-card-header>
+    </mat-card>
+
+    <mat-card class="action-card">
+      <mat-card-header>
+        <div mat-card-avatar class="card-icon docs-icon">
+          <mat-icon>description</mat-icon>
+        </div>
+        <mat-card-title>Knowledge Base</mat-card-title>
+        <mat-card-subtitle>Manage documents the AI can read</mat-card-subtitle>
+      </mat-card-header>
+    </mat-card>
+  </div>
+
+  <div class="history-section">
+    <div class="section-header">
+      <h2 class="section-title">Recent Conversations</h2>
+      <mat-progress-bar mode="indeterminate" *ngIf="loading()"></mat-progress-bar>
+    </div>
+    
+    <div class="history-list" *ngIf="sessions().length > 0; else noSessions">
+      <div class="history-item" *ngFor="let session of sessions()">
+        <div class="item-icon-wrapper" [ngClass]="{'closed': session.status === 'CLOSED'}">
+          <mat-icon>{{ session.status === 'CLOSED' ? 'task_alt' : 'chat_bubble_outline' }}</mat-icon>
+        </div>
+        
+        <div class="details">
+          <h4>{{ session.title || 'New Conversation' }}</h4>
+          <span class="meta-date">
+            {{ session.lastActivityAt | date:'medium' }} • {{ session.messageCount }} messages
+          </span>
+          <p class="session-summary" *ngIf="session.summary">
+            <strong>AI Summary:</strong> {{ session.summary }}
+          </p>
+        </div>
+        
+        <div class="item-actions">
+          <button mat-button color="primary" (click)="openChat(session)" *ngIf="session.status !== 'CLOSED'">Resume</button>
+          <button mat-stroked-button (click)="closeSession(session.id)" *ngIf="session.status !== 'CLOSED'">Close & Summarize</button>
+          
+          <button mat-icon-button color="warn" (click)="deleteSession(session.id)" title="Delete">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noSessions>
+      <div class="empty-state" *ngIf="!loading()">
+        <mat-icon>question_answer</mat-icon>
+        <p>No past conversations found. Start a new chat to begin!</p>
+      </div>
+    </ng-template>
+  </div>
+</div>

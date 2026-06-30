@@ -1,0 +1,93 @@
+@use '@angular/material' as mat;
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+// Include the common styles for Angular Material
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+@include mat.core();
+
+// Define custom theme colors
+$primary-color: #2563EB;
+$secondary-color: #1D4ED8;
+$background-color: #F4F5F7;
+$text-primary: #111827;
+$text-secondary: #6B7280;
+$border-color: #E5E7EB;
+$accent-color: #FF6B35;
+
+// Global styles
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Roboto', sans-serif;
+  background-color: $background-color;
+  color: $text-primary;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+// Custom Material overrides
+.mat-toolbar {
+  background-color: $background-color;
+  color: $text-primary;
+  border-bottom: 1px solid $border-color;
+}
+
+.mat-sidenav {
+  background-color: $background-color;
+  border-right: 1px solid $border-color;
+}
+
+.mat-list-item {
+  color: $text-secondary;
+  
+  &.active {
+    background-color: rgba($primary-color, 0.08);
+    color: $primary-color;
+  }
+}
+
+.mat-card {
+  border: 1px solid $border-color;
+}
+
+// Scrollbar styling
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CCCCCC;
+  border-radius: 4px;
+  
+  &:hover {
+    background: #999999;
+  }
+}
+
+// Tailwind overrides for our theme
+@layer base {
+  :root {
+    --color-primary: #{$primary-color};
+    --color-secondary: #{$secondary-color};
+    --color-background: #{$background-color};
+    --color-text-primary: #{$text-primary};
+    --color-text-secondary: #{$text-secondary};
+    --color-border: #{$border-color};
+    --color-accent: #{$accent-color};
+  }
+}

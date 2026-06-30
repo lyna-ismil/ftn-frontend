@@ -1,0 +1,99 @@
+<mat-sidenav-container class="layout-container">
+  <!-- Sidebar Navigation -->
+  <mat-sidenav
+    #sidenav
+    [opened]="sidenavOpened()"
+    mode="side"
+    class="sidebar"
+  >
+    <!-- Logo Section -->
+    <div class="logo-section">
+      <img src="assets/ftn-logo.png" alt="FTN Logo" class="logo" />
+      <h1 class="app-title">FTN Dashboard</h1>
+    </div>
+
+    <!-- Navigation Menu -->
+    <mat-nav-list class="nav-menu">
+      <mat-list-item
+        *ngFor="let item of navItems"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+        class="nav-item"
+      >
+        <mat-icon matListItemIcon class="nav-icon">{{ item.icon }}</mat-icon>
+        <span matListItemTitle class="nav-label">{{ item.label }}</span>
+      </mat-list-item>
+    </mat-nav-list>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <div class="divider"></div>
+      <button mat-button class="footer-item">
+        <mat-icon>settings</mat-icon>
+        <span>Settings</span>
+      </button>
+      <button mat-button class="footer-item">
+        <mat-icon>logout</mat-icon>
+        <span>Logout</span>
+      </button>
+    </div>
+  </mat-sidenav>
+
+  <!-- Main Content -->
+  <mat-sidenav-content>
+    <!-- Header -->
+    <mat-toolbar class="header">
+      <button mat-icon-button (click)="toggleSidebar()" class="menu-button">
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <span class="spacer"></span>
+
+      <!-- Minecloud Style Search Bar -->
+      <div class="search-wrapper">
+        <mat-icon>search</mat-icon>
+        <input type="text" placeholder="Search anything..." />
+      </div>
+
+      <span class="spacer"></span>
+
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <!-- Notifications -->
+        <button class="icon-button notification-button">
+          <mat-icon>notifications_none</mat-icon>
+          <span class="notification-badge"></span>
+        </button>
+
+        <!-- User Menu -->
+        <button class="icon-button profile-button" [matMenuTriggerFor]="userMenu">
+          <mat-icon>person</mat-icon>
+        </button>
+      </div>
+
+      <mat-menu #userMenu="matMenu">
+        <button mat-menu-item>
+          <mat-icon>person</mat-icon>
+          <span>Profile</span>
+        </button>
+        <button mat-menu-item>
+          <mat-icon>settings</mat-icon>
+          <span>Settings</span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item>
+          <mat-icon>logout</mat-icon>
+          <span>Logout</span>
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <!-- Page Content -->
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+
+<!-- Global AI Assistant Widget -->
+<app-chat-widget></app-chat-widget>

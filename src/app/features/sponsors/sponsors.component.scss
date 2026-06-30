@@ -1,0 +1,53 @@
+.sponsors-container {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.page-header {
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: 16px;
+    color: #666;
+    margin: 0;
+  }
+}
+
+.sponsors-tabs {
+  margin-top: 24px;
+
+  ::ng-deep {
+    .mat-mdc-tab-header {
+      border-bottom: 1px solid var(--color-border);
+      margin-bottom: 24px;
+    }
+    
+    .mdc-tab {
+      background: transparent !important;
+      color: var(--color-text-secondary);
+      
+      .mdc-tab-indicator__content--underline {
+        border-color: var(--color-primary) !important;
+      }
+      
+      &.mdc-tab--active {
+        color: var(--color-primary);
+      }
+    }
+  }
+}
+
+.tab-icon {
+  margin-right: 8px;
+  color: #0066CC;
+}
+
+.tab-content {
+}

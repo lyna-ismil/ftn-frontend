@@ -1,0 +1,108 @@
+<div class="comp-sponsorship-header">
+  <div class="header-content">
+    <h2>Event Sponsorship Opportunities</h2>
+    <p>Secure naming rights, branding, and media visibility at upcoming high-profile competitions.</p>
+  </div>
+  <button mat-flat-button color="primary" class="add-button" (click)="openAddDialog()">
+    <mat-icon>add</mat-icon> Add Event
+  </button>
+</div>
+
+<!-- Event Cards Grid -->
+<div class="events-grid">
+  <div *ngFor="let event of events" class="event-card">
+    
+    <!-- Banner Section -->
+    <div class="event-banner" [style.background-image]="'url(' + event.bannerUrl + ')'">
+      <div class="banner-overlay"></div>
+      <div class="banner-content">
+        <h3>{{ event.name }}</h3>
+        <div class="event-meta-top">
+          <span><mat-icon>calendar_today</mat-icon> {{ event.eventDate }}</span>
+          <span><mat-icon>location_on</mat-icon> {{ event.location }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="event-body">
+      <!-- 2x2 Meta Grid -->
+      <div class="event-metrics-grid">
+        <div class="metric">
+          <mat-icon>groups</mat-icon>
+          <div class="metric-text">
+            <span class="label">Athletes</span>
+            <span class="value">{{ event.athletesCount }}</span>
+          </div>
+        </div>
+        <div class="metric">
+          <mat-icon>pool</mat-icon>
+          <div class="metric-text">
+            <span class="label">Clubs</span>
+            <span class="value">{{ event.clubsCount }}</span>
+          </div>
+        </div>
+        <div class="metric">
+          <mat-icon>visibility</mat-icon>
+          <div class="metric-text">
+            <span class="label">Est. Audience</span>
+            <span class="value">{{ event.audience }}</span>
+          </div>
+        </div>
+        <div class="metric">
+          <mat-icon>live_tv</mat-icon>
+          <div class="metric-text">
+            <span class="label">Broadcasting</span>
+            <span class="value">{{ event.streaming ? 'Live Streamed' : 'Local Only' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Sponsorship Packages -->
+      <div class="packages-section">
+        <div class="packages-header">
+          <h4>Sponsorship Packages</h4>
+          <span class="revenue-target">Target: {{ event.revenueTarget | number }} TND</span>
+        </div>
+
+        <div class="packages-list">
+          <div *ngFor="let pkg of event.packages" class="package-mini-card">
+            
+            <div class="package-icon">
+              <mat-icon>{{ getPackageIcon(pkg.title) }}</mat-icon>
+            </div>
+            
+            <div class="package-content">
+              <div class="package-title-row">
+                <span class="package-title">{{ pkg.title }}</span>
+                <span class="package-price">{{ pkg.price }}</span>
+              </div>
+              <p class="package-benefits">{{ pkg.benefits }}</p>
+            </div>
+            
+            <div class="package-status-col">
+              <span class="status-badge" [ngClass]="getPackageStatusClass(pkg.status)">
+                {{ pkg.status }}
+              </span>
+              <span class="sponsor-name" *ngIf="pkg.sponsorName">{{ pkg.sponsorName }}</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Actions -->
+    <div class="card-footer">
+      <div class="left-actions">
+        <button mat-stroked-button class="action-btn outline" (click)="openEditDialog(event)">Edit</button>
+        <button mat-stroked-button class="action-btn outline" (click)="deleteEvent(event)">Delete</button>
+      </div>
+      <div class="right-actions">
+        <button mat-flat-button color="primary" class="action-btn">Apply Now</button>
+      </div>
+    </div>
+
+  </div>
+</div>

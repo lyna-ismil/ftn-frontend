@@ -1,0 +1,140 @@
+<div class="requests-header">
+  <h2>Sponsorship Requests</h2>
+  <button mat-flat-button color="primary" class="add-button" (click)="openAddDialog()">
+    <mat-icon>add</mat-icon> New Request
+  </button>
+</div>
+
+<!-- KPI Stats Section -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon-wrapper"><mat-icon>list_alt</mat-icon></div>
+    <div class="stat-content">
+      <p class="stat-label">Total Requests</p>
+      <h3 class="stat-value">{{ stats.totalRequests }}</h3>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon-wrapper pending"><mat-icon>pending_actions</mat-icon></div>
+    <div class="stat-content">
+      <p class="stat-label">Pending / Review</p>
+      <h3 class="stat-value">{{ stats.pendingRequests }}</h3>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon-wrapper active"><mat-icon>check_circle</mat-icon></div>
+    <div class="stat-content">
+      <p class="stat-label">Approved</p>
+      <h3 class="stat-value">{{ stats.approvedRequests }}</h3>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon-wrapper value"><mat-icon>payments</mat-icon></div>
+    <div class="stat-content">
+      <p class="stat-label">Total Value (TND)</p>
+      <h3 class="stat-value">{{ stats.totalRequestedValue | number }}</h3>
+    </div>
+  </div>
+</div>
+
+<!-- Filters Toolbar -->
+<div class="filters-toolbar">
+  <div class="search-box">
+    <mat-icon>search</mat-icon>
+    <input type="text" placeholder="Search applicants or sponsors..." (input)="onSearchInput($event)" [value]="searchQuery()">
+  </div>
+  <div class="filter-actions">
+    <button mat-stroked-button class="filter-btn" [matMenuTriggerFor]="statusMenu">
+      <mat-icon>filter_list</mat-icon> Status {{ statusFilter() ? ': ' + statusFilter() : '' }}
+    </button>
+    <mat-menu #statusMenu="matMenu">
+      <button mat-menu-item (click)="filterByStatus('PENDING')">Pending</button>
+      <button mat-menu-item (click)="filterByStatus('UNDER_REVIEW')">Under Review</button>
+      <button mat-menu-item (click)="filterByStatus('APPROVED')">Approved</button>
+      <button mat-menu-item (click)="filterByStatus('REJECTED')">Rejected</button>
+      <button mat-menu-item (click)="filterByStatus('')">All</button>
+    </mat-menu>
+
+    <button mat-stroked-button class="filter-btn" [matMenuTriggerFor]="typeMenu">
+      <mat-icon>category</mat-icon> Type {{ typeFilter() ? ': ' + typeFilter() : '' }}
+    </button>
+    <mat-menu #typeMenu="matMenu">
+      <button mat-menu-item (click)="filterByType('ATHLETE')">Athlete</button>
+      <button mat-menu-item (click)="filterByType('CLUB')">Club</button>
+      <button mat-menu-item (click)="filterByType('EVENT')">Event</button>
+      <button mat-menu-item (click)="filterByType('')">All</button>
+    </mat-menu>
+
+    <button mat-stroked-button class="filter-btn" *ngIf="statusFilter() || typeFilter() || searchQuery()" (click)="clearFilters()">
+      <mat-icon>clear</mat-icon> Clear
+    </button>
+  </div>
+</div>
+
+<!-- Requests Cards Grid -->
+<div class="requests-grid">
+  <div *ngFor="let request of requests" class="request-card">
+    
+    <!-- Card Header -->
+    <div class="card-header">
+      <div class="header-left">
+        <div class="applicant-logo" [style.background-image]="'url(' + request.applicantLogo + ')'"></div>
+        <div class="applicant-info">
+          <h3>{{ request.applicant }}</h3>
+          <span class="request-id">{{ request.id }}</span>
+        </div>
+      </div>
+      <div class="status-badge" [ngClass]="getStatusClass(request.status)">
+        <span class="status-dot"></span>
+        {{ request.status }}
+      </div>
+    </div>
+
+    <!-- Meta Details Grid -->
+    <div class="meta-details">
+      <div class="meta-row">
+        <span class="meta-label">Type</span>
+        <span class="meta-value type-badge">
+          <mat-icon>{{ getTypeIcon(request.type) }}</mat-icon>
+          {{ request.type }}
+        </span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Target Sponsor</span>
+        <span class="meta-value">{{ request.sponsorName }}</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Amount</span>
+        <span class="meta-value amount">{{ request.amount | number }} TND</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Date</span>
+        <span class="meta-value">{{ request.requestDate | date:'mediumDate' }}</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Priority</span>
+        <span class="meta-value priority-badge" [ngClass]="getPriorityClass(request.priority)">
+          {{ request.priority }}
+        </span>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- Footer Actions -->
+    <div class="card-footer">
+      <button mat-flat-button color="primary" class="action-btn" (click)="openEditDialog(request)">Edit</button>
+      <div class="quick-actions">
+        <button mat-icon-button class="approve-btn" matTooltip="Approve" (click)="approveRequest(request)">
+          <mat-icon>check_circle</mat-icon>
+        </button>
+        <button mat-icon-button class="reject-btn" matTooltip="Reject" (click)="rejectRequest(request)">
+          <mat-icon>cancel</mat-icon>
+        </button>
+        <button mat-icon-button matTooltip="Delete" (click)="deleteRequest(request)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

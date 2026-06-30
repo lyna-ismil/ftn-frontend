@@ -1,0 +1,128 @@
+<div class="profiles-header">
+  <h2>Sponsor Directory</h2>
+  <button mat-flat-button color="primary" class="add-button" (click)="openAddDialog()">
+    <mat-icon>add</mat-icon> Add Sponsor
+  </button>
+</div>
+
+<!-- KPI Stats Section -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon-wrapper"><mat-icon>storefront</mat-icon></div>
+    <div class="stat-content">
+      <p class="stat-label">Total Sponsors</p>
+      <h3 class="stat-value">{{ stats.totalSponsors }}</h3>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon-wrapper active"><mat-icon>verified</mat-icon></div>
+    <div class="stat-content">
+      <p class="stat-label">Active Sponsorships</p>
+      <h3 class="stat-value">{{ stats.activeSponsorships }}</h3>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon-wrapper value"><mat-icon>payments</mat-icon></div>
+    <div class="stat-content">
+      <p class="stat-label">Total Value (TND)</p>
+      <h3 class="stat-value">{{ stats.totalValue | number }}</h3>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon-wrapper athletes"><mat-icon>groups</mat-icon></div>
+    <div class="stat-content">
+      <p class="stat-label">Sponsored Athletes</p>
+      <h3 class="stat-value">{{ stats.sponsoredAthletes }}</h3>
+    </div>
+  </div>
+</div>
+
+<!-- Sponsor Cards Grid -->
+<div class="sponsors-grid">
+  <div *ngFor="let sponsor of sponsors" class="enterprise-sponsor-card">
+    <!-- Card Header -->
+    <div class="card-header">
+      <div class="sponsor-logo" [style.background-image]="'url(' + sponsor.logoUrl + ')'"></div>
+      <div class="status-badge" [ngClass]="getStatusClass(sponsor.status)">
+        <span class="status-dot"></span>
+        {{ sponsor.status }}
+      </div>
+    </div>
+
+    <!-- Title & Tier -->
+    <div class="card-title-section">
+      <h3 class="sponsor-name">{{ sponsor.name }}</h3>
+      <div class="tier-badge" [ngClass]="'badge-' + sponsor.tier.toLowerCase()">
+        <mat-icon>{{ getTierIcon(sponsor.tier) }}</mat-icon>
+        {{ sponsor.tier }} Partner
+      </div>
+      <p class="sponsor-description">{{ sponsor.description }}</p>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- Meta Data Grid -->
+    <div class="meta-data-grid">
+      <div class="meta-item">
+        <mat-icon>groups</mat-icon>
+        <div class="meta-content">
+          <span class="meta-label">Athletes</span>
+          <span class="meta-value">{{ sponsor.athletesCount }}</span>
+        </div>
+      </div>
+      <div class="meta-item">
+        <mat-icon>emoji_events</mat-icon>
+        <div class="meta-content">
+          <span class="meta-label">Competitions</span>
+          <span class="meta-value">{{ sponsor.competitionsCount }}</span>
+        </div>
+      </div>
+      <div class="meta-item">
+        <mat-icon>calendar_today</mat-icon>
+        <div class="meta-content">
+          <span class="meta-label">Since</span>
+          <span class="meta-value">{{ sponsor.startDate | date:'MMM yyyy' }}</span>
+        </div>
+      </div>
+      <div class="meta-item">
+        <mat-icon>payments</mat-icon>
+        <div class="meta-content">
+          <span class="meta-label">Value</span>
+          <span class="meta-value">{{ sponsor.totalValue | number }} TND</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Actions -->
+    <div class="card-footer">
+      <button mat-stroked-button class="action-btn outline" (click)="openEditDialog(sponsor)">Edit</button>
+      <div class="icon-actions">
+        <button mat-icon-button class="action-icon" (click)="deleteSponsor(sponsor)" matTooltip="Delete">
+          <mat-icon>delete</mat-icon>
+        </button>
+        <div class="contact-tooltip-container">
+          <button
+            mat-icon-button
+            class="action-icon contact-trigger"
+            (click)="showContactEmail(sponsor)"
+            matTooltip="Contact"
+          >
+            <mat-icon>mail</mat-icon>
+          </button>
+
+          <div
+            class="contact-tooltip"
+            *ngIf="activeContactSponsorId === (sponsor.id ?? sponsor.name ?? sponsor.contactEmail)"
+          >
+            <div class="contact-tooltip-arrow"></div>
+            <div class="contact-tooltip-email">{{ activeContactEmail }}</div>
+            <div class="contact-tooltip-status">{{ contactCopied ? 'Copied!' : 'Copied to clipboard' }}</div>
+          </div>
+        </div>
+        <a mat-icon-button class="action-icon" [href]="sponsor.website" target="_blank" matTooltip="Website">
+          <mat-icon>open_in_new</mat-icon>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

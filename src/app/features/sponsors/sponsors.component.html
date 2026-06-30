@@ -1,0 +1,58 @@
+<div class="sponsors-container">
+  <div class="page-header">
+    <h1>Sponsorship Management System</h1>
+    <p class="subtitle">Connect sponsors with athletes, clubs, and events</p>
+  </div>
+
+  <mat-tab-group class="sponsors-tabs" animationDuration="200ms" dynamicHeight>
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">storefront</mat-icon>
+        Profiles
+      </ng-template>
+      <div class="tab-content">
+        <app-sponsor-profiles></app-sponsor-profiles>
+      </div>
+    </mat-tab>
+
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">assignment</mat-icon>
+        Requests
+      </ng-template>
+      <div class="tab-content">
+        <app-sponsorship-requests></app-sponsorship-requests>
+      </div>
+    </mat-tab>
+
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">people_alt</mat-icon>
+        Athlete Matching
+      </ng-template>
+      <div class="tab-content">
+        <app-athlete-matching></app-athlete-matching>
+      </div>
+    </mat-tab>
+
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">emoji_events</mat-icon>
+        Competitions
+      </ng-template>
+      <div class="tab-content">
+        <app-competition-sponsorship></app-competition-sponsorship>
+      </div>
+    </mat-tab>
+
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">insights</mat-icon>
+        Analytics
+      </ng-template>
+      <div class="tab-content">
+        <app-sponsorship-analytics></app-sponsorship-analytics>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

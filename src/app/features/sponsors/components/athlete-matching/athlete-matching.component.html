@@ -1,0 +1,93 @@
+<div class="matching-header">
+  <h2>Smart Athlete Matching</h2>
+  <p>AI-driven recommendations connecting top performers with perfect sponsors.</p>
+</div>
+
+<!-- Filters -->
+<div class="filters-bar">
+  <mat-form-field appearance="outline" class="search-field">
+    <mat-label>Search athlete or discipline</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" placeholder="e.g. freestyle">
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="sponsor-filter">
+    <mat-label>Filter by Sponsor</mat-label>
+    <mat-select [ngModel]="selectedSponsorId()" (ngModelChange)="onSponsorChange($event)">
+      <mat-option [value]="null">All Sponsors</mat-option>
+      <mat-option *ngFor="let s of sponsors()" [value]="s.id">{{ s.name }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<!-- Loading -->
+<div *ngIf="loading()" class="loading-state">
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</div>
+
+<!-- Empty state -->
+<div *ngIf="!loading() && filteredMatches().length === 0" class="empty-state">
+  <mat-icon>search_off</mat-icon>
+  <p>No matches found</p>
+  <span>Try adjusting your filters or generate new matches.</span>
+</div>
+
+<!-- Matches grid -->
+<div class="matches-grid" *ngIf="!loading() && filteredMatches().length > 0">
+  <mat-card *ngFor="let match of filteredMatches()" class="match-card">
+    <mat-card-header>
+      <div mat-card-avatar class="match-avatar">
+        <img *ngIf="match.athletePhotoUrl; else iconFallback"
+             [src]="match.athletePhotoUrl" [alt]="match.athleteName"
+             class="avatar-img" (error)="match.athletePhotoUrl = null">
+        <ng-template #iconFallback><mat-icon>person</mat-icon></ng-template>
+      </div>
+      <mat-card-title>
+        <a routerLink="/athletes" class="athlete-link">{{ match.athleteName }}</a>
+      </mat-card-title>
+      <mat-card-subtitle>{{ match.discipline }} • Rank: {{ match.rank }}</mat-card-subtitle>
+      <div class="header-actions">
+        <span class="confidence-badge" [ngClass]="'confidence-' + match.confidence?.toLowerCase()">
+          {{ match.confidence }}
+        </span>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="match-info">
+        <div class="sponsor-target">
+          <img *ngIf="match.sponsorLogoUrl" [src]="match.sponsorLogoUrl" [alt]="match.suggestedSponsor"
+               class="sponsor-logo" (error)="match.sponsorLogoUrl = null">
+          <mat-icon *ngIf="!match.sponsorLogoUrl" color="primary">handshake</mat-icon>
+          <strong>{{ match.suggestedSponsor }}</strong>
+        </div>
+
+        <div class="score-container">
+          <div class="score-header">
+            <span>Match Score</span>
+            <strong>{{ match.matchScore }}%</strong>
+          </div>
+          <mat-progress-bar mode="determinate" [value]="match.matchScore"
+                            [color]="getScoreColor(match.matchScore)"></mat-progress-bar>
+        </div>
+
+        <p class="reason">
+          <mat-icon class="small-icon">lightbulb</mat-icon>
+          {{ match.reason }}
+        </p>
+
+        <mat-chip-set *ngIf="match.keyFactors?.length" class="key-factors">
+          <mat-chip *ngFor="let factor of match.keyFactors" disabled>{{ factor }}</mat-chip>
+        </mat-chip-set>
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions align="end">
+      <button mat-button color="warn" (click)="deleteMatch(match.id)">
+        <mat-icon>delete</mat-icon>
+      </button>
+      <button mat-button (click)="dismissMatch(match.id)">Dismiss</button>
+      <button mat-flat-button color="primary" (click)="proposeMatch(match.id)">Propose</button>
+    </mat-card-actions>
+  </mat-card>
+</div>

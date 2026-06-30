@@ -1,0 +1,95 @@
+<div class="dashboard-container">
+  <!-- Welcome Section -->
+  <section class="welcome-section">
+    <h1 class="welcome-title">Welcome to FTN Dashboard</h1>
+    <p class="welcome-subtitle">Manage athletes, competitions, rankings, and more</p>
+  </section>
+
+  <!-- Dashboard Stats -->
+  <section class="stats-section">
+    <h2 class="section-title">Overview</h2>
+    <div class="stats-grid">
+      <div
+        *ngFor="let stat of dashboardStats()"
+        class="stat-card"
+        [style.--stat-color]="stat.color"
+      >
+        <div class="stat-icon">
+          <mat-icon>{{ stat.icon }}</mat-icon>
+        </div>
+        <div class="stat-content">
+          <p class="stat-value">{{ stat.value }}</p>
+          <p class="stat-label">{{ stat.label }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Access Section -->
+  <section class="quick-access-section">
+    <div class="section-header">
+      <h2 class="section-title">Quick Access</h2>
+      <button mat-button class="view-all-button">
+        View All
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </div>
+
+    <div class="quick-access-grid">
+      <mat-card
+        *ngFor="let item of quickAccessItems()"
+        class="quick-access-card"
+        (click)="openItem(item)"
+      >
+        <mat-card-header>
+          <div class="card-header-content">
+            <div class="card-icon" [style.background-color]="item.color">
+              <mat-icon>{{ item.icon }}</mat-icon>
+            </div>
+            <div class="card-title-section">
+              <h3 class="card-title">{{ item.title }}</h3>
+              <p class="card-meta">{{ item.count }} items · {{ item.lastModified }}</p>
+            </div>
+          </div>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="card-footer">
+            <div class="members">
+              <span class="member-count" *ngIf="item.members">
+                <mat-icon>people</mat-icon>
+                {{ item.members }} members
+              </span>
+            </div>
+            <button mat-icon-button class="more-button">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </section>
+
+  <!-- Recent Activity Section -->
+  <section class="activity-section">
+    <h2 class="section-title">Recent Activity</h2>
+    <mat-card class="activity-card">
+      <mat-card-content>
+        <div class="activity-list">
+          <div *ngFor="let activity of recentActivity()" class="activity-item">
+            <div class="activity-icon">
+              <mat-icon>{{ activity.icon }}</mat-icon>
+            </div>
+            <div class="activity-content">
+              <p class="activity-text">
+                <span class="activity-user">{{ activity.user }}</span>
+                {{ activity.action }}
+                <span class="activity-target">{{ activity.target }}</span>
+              </p>
+              <p class="activity-time">{{ activity.time }}</p>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </section>
+</div>

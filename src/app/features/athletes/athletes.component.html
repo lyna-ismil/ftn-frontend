@@ -1,0 +1,205 @@
+<div class="portal-container">
+  <div class="portal-header">
+    <div class="header-content">
+      <h1>Athlete Portal</h1>
+      <p>Manage your profile, licenses, competition entries, and view your performance analytics.</p>
+    </div>
+    <div class="header-actions">
+      <button mat-flat-button color="primary">
+        <mat-icon>emoji_events</mat-icon> Find Competitions
+      </button>
+    </div>
+  </div>
+
+  <mat-card class="portal-card">
+    <mat-tab-group animationDuration="0ms">
+      
+      <!-- Profile Tab -->
+      <mat-tab label="My Profile">
+        <div class="tab-content profile-tab">
+          <div class="profile-header-section" *ngIf="athlete">
+            <div class="avatar-circle">
+              <mat-icon>person</mat-icon>
+            </div>
+            <div class="profile-summary">
+              <h2>{{ athlete.fullName }}</h2>
+              <p class="club"><mat-icon>pool</mat-icon> {{ athlete.clubAffiliation || 'No Club' }}</p>
+            </div>
+          </div>
+
+          <mat-divider></mat-divider>
+
+          <form [formGroup]="profileForm" (ngSubmit)="updateProfile()" class="profile-form">
+            <h3>Personal Information</h3>
+            <div class="form-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Full Name</mat-label>
+                <input matInput formControlName="fullName" required>
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline">
+                <mat-label>Date of Birth</mat-label>
+                <input matInput formControlName="dateOfBirth" type="date">
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Gender</mat-label>
+                <input matInput formControlName="gender">
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Nationality</mat-label>
+                <input matInput formControlName="nationality">
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Club Affiliation</mat-label>
+                <input matInput formControlName="clubAffiliation">
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Contact Phone</mat-label>
+                <input matInput formControlName="contactPhone">
+              </mat-form-field>
+            </div>
+            <div class="form-actions">
+              <button mat-flat-button color="primary" type="submit" [disabled]="profileForm.invalid || loading()">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      </mat-tab>
+
+      <!-- Licenses Tab -->
+      <mat-tab label="Licenses & Certifications">
+        <div class="tab-content licenses-tab">
+          <div class="flex-header">
+            <h3>Active Licenses</h3>
+            <button mat-stroked-button color="primary">Renew License</button>
+          </div>
+          
+          <div class="licenses-grid" *ngIf="licenses.length > 0; else noLicenses">
+            <mat-card *ngFor="let lic of licenses" class="license-card">
+              <mat-card-header>
+                <div mat-card-avatar class="license-icon"><mat-icon>badge</mat-icon></div>
+                <mat-card-title>{{ lic.licenseNumber }}</mat-card-title>
+                <mat-card-subtitle>Valid: {{ lic.validFrom | date }} - {{ lic.validTo | date }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content>
+                <mat-chip-set>
+                  <mat-chip [color]="lic.status === 'ACTIVE' ? 'primary' : 'warn'" selected>
+                    {{ lic.status }}
+                  </mat-chip>
+                </mat-chip-set>
+              </mat-card-content>
+            </mat-card>
+          </div>
+          <ng-template #noLicenses>
+            <p class="empty-state">No active licenses found.</p>
+          </ng-template>
+        </div>
+      </mat-tab>
+
+      <!-- Competitions Tab -->
+      <mat-tab label="Competitions">
+        <div class="tab-content competitions-tab">
+          <h3>Registered Events</h3>
+          <div class="table-container" *ngIf="registrations.length > 0; else noRegs">
+            <table mat-table [dataSource]="registrations" class="mat-elevation-z1">
+              <ng-container matColumnDef="competitionEvent">
+                <th mat-header-cell *matHeaderCellDef> Competition </th>
+                <td mat-cell *matCellDef="let reg"> {{ reg.competitionEvent?.name || 'Unknown' }} </td>
+              </ng-container>
+
+              <ng-container matColumnDef="eventsList">
+                <th mat-header-cell *matHeaderCellDef> Events </th>
+                <td mat-cell *matCellDef="let reg"> {{ reg.eventsList }} </td>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef> Status </th>
+                <td mat-cell *matCellDef="let reg">
+                  <mat-chip>{{ reg.status }}</mat-chip>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="registrationDate">
+                <th mat-header-cell *matHeaderCellDef> Date </th>
+                <td mat-cell *matCellDef="let reg"> {{ reg.registrationDate | date }} </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="registrationColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: registrationColumns;"></tr>
+            </table>
+          </div>
+          <ng-template #noRegs>
+            <p class="empty-state">No upcoming competitions.</p>
+          </ng-template>
+        </div>
+      </mat-tab>
+
+      <!-- Performance Tab -->
+      <mat-tab label="Performance & Results">
+        <div class="tab-content results-tab">
+          
+          <div class="rankings-section" *ngIf="rankings.length > 0">
+            <h3>My Rankings</h3>
+            <div class="rankings-grid">
+              <mat-card *ngFor="let rank of rankings" class="ranking-card">
+                <mat-card-content>
+                  <p class="rank-category">{{ rank.category }}</p>
+                  <div class="rank-stats">
+                    <div class="stat">
+                      <span class="value">#{{ rank.rankPosition }}</span>
+                      <span class="label">Rank</span>
+                    </div>
+                    <div class="stat">
+                      <span class="value">{{ rank.points }}</span>
+                      <span class="label">FINA Points</span>
+                    </div>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+          </div>
+
+          <mat-divider style="margin: 24px 0;"></mat-divider>
+
+          <h3>Historical Results</h3>
+          <div class="table-container" *ngIf="results.length > 0; else noResults">
+            <table mat-table [dataSource]="results" class="mat-elevation-z1">
+              <ng-container matColumnDef="eventName">
+                <th mat-header-cell *matHeaderCellDef> Event </th>
+                <td mat-cell *matCellDef="let res"> {{ res.eventName }} </td>
+              </ng-container>
+
+              <ng-container matColumnDef="recordTime">
+                <th mat-header-cell *matHeaderCellDef> Time </th>
+                <td mat-cell *matCellDef="let res"> {{ res.recordTime }} </td>
+              </ng-container>
+
+              <ng-container matColumnDef="rankPosition">
+                <th mat-header-cell *matHeaderCellDef> Rank </th>
+                <td mat-cell *matCellDef="let res"> {{ res.rankPosition }} </td>
+              </ng-container>
+
+              <ng-container matColumnDef="points">
+                <th mat-header-cell *matHeaderCellDef> Points </th>
+                <td mat-cell *matCellDef="let res"> {{ res.points }} </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="resultColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: resultColumns;"></tr>
+            </table>
+          </div>
+          <ng-template #noResults>
+            <p class="empty-state">No historical results available.</p>
+          </ng-template>
+
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </mat-card>
+</div>
