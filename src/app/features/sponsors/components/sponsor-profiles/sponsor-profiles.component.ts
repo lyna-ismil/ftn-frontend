@@ -1,5 +1,6 @@
-import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnChanges, OnInit, Output, SimpleChanges, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
@@ -8,37 +9,133 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { SponsorService } from '../../services/sponsor.service';
+import { ChurnPredictionService, ChurnPrediction } from '../../services/churn-prediction.service';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { SponsorFormDialogComponent, SponsorFormData } from '../sponsor-form-dialog/sponsor-form-dialog.component';
+import { SponsorRiskDialogComponent } from '../sponsor-risk-dialog/sponsor-risk-dialog.component';
+
+type SponsorStatusFilter = 'ALL' | 'ACTIVE' | 'EXPIRING_SOON' | 'EXPIRED';
+type SponsorSortOption = 'NAME_AZ' | 'VALUE_DESC' | 'CONTRACTS_DESC' | 'ATHLETES_DESC';
 
 @Component({
   selector: 'app-sponsor-profiles',
   standalone: true,
   imports: [
-    CommonModule, MatCardModule, MatButtonModule, MatChipsModule,
-    MatIconModule, MatDividerModule, MatTooltipModule, MatDialogModule, MatSnackBarModule
+    CommonModule, FormsModule, MatCardModule, MatButtonModule, MatChipsModule,
+    MatIconModule, MatDividerModule, MatTooltipModule, MatDialogModule, MatSnackBarModule,
+    MatProgressBarModule, MatMenuModule, MatFormFieldModule, MatInputModule, MatSelectModule
   ],
   templateUrl: './sponsor-profiles.component.html',
   styleUrls: ['./sponsor-profiles.component.scss']
 })
-export class SponsorProfilesComponent implements OnInit {
+export class SponsorProfilesComponent implements OnInit, OnChanges {
   private sponsorService = inject(SponsorService);
+  private churnService = inject(ChurnPredictionService);
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
   private contactTooltipTimer: ReturnType<typeof setTimeout> | null = null;
 
-  sponsors: any[] = [];
+  @Input() selectedSponsorId: number | null = null;
+  @Output() selectedSponsorIdChange = new EventEmitter<number | null>();
+
+  sponsors = signal<any[]>([]);
   loading = signal(false);
   activeContactSponsorId: number | string | null = null;
   activeContactEmail = '';
   contactCopied = false;
-  stats: any = {
+  
+  stats = signal<any>({
     totalSponsors: 0,
     activeSponsorships: 0,
     totalValue: 0,
-    sponsoredAthletes: 0
-  };
+    sponsoredAthletes: 0,
+    activeContractsCount: 0
+  });
+
+  selectedSponsor = signal<any | null>(null);
+  sponsorRisk = signal<ChurnPrediction | null>(null);
+  searchTerm = signal('');
+  selectedTiers = signal<string[]>([]);
+  selectedStatus = signal<SponsorStatusFilter>('ALL');
+  sortBy = signal<SponsorSortOption>('NAME_AZ');
+
+  filteredSponsors = computed(() => {
+    let items = [...this.sponsors()];
+    const search = this.searchTerm().trim().toLowerCase();
+
+    if (search) {
+      items = items.filter(sponsor => String(sponsor.name || '').toLowerCase().includes(search));
+    }
+
+    const tiers = this.selectedTiers();
+    if (tiers.length) {
+      items = items.filter(sponsor => tiers.includes(this.normalizeTier(sponsor.tier)));
+    }
+
+    const status = this.selectedStatus();
+    if (status !== 'ALL') {
+      items = items.filter(sponsor => this.normalizeStatus(sponsor.status) === status);
+    }
+
+    items.sort((left, right) => this.compareSponsors(left, right));
+    return items;
+  });
+
+  hasActiveFilters = computed(() => {
+    return !!this.searchTerm().trim() || this.selectedTiers().length > 0 || this.selectedStatus() !== 'ALL' || this.sortBy() !== 'NAME_AZ';
+  });
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['selectedSponsorId'] && !changes['selectedSponsorId'].firstChange) {
+      const matchedSponsor = this.sponsors().find(sponsor => sponsor.id === this.selectedSponsorId) || null;
+      if (matchedSponsor?.id !== this.selectedSponsor()?.id) {
+        this.updateSelectedSponsor(matchedSponsor);
+      }
+    }
+  }
+
+  selectSponsor(sponsor: any) {
+    this.updateSelectedSponsor(sponsor);
+    this.selectedSponsorIdChange.emit(sponsor?.id ?? null);
+  }
+
+  private updateSelectedSponsor(sponsor: any) {
+    this.selectedSponsor.set(sponsor);
+    this.sponsorRisk.set(null);
+    if (sponsor) {
+      this.churnService.getSponsorRisk(sponsor.id.toString()).subscribe({
+        next: (risk) => this.sponsorRisk.set(risk),
+        error: () => {}
+      });
+    }
+  }
+
+  getRiskColor(level: string | undefined): string {
+    if (!level) return 'primary';
+    switch (level.toUpperCase()) {
+      case 'CRITICAL': return 'warn';
+      case 'HIGH': return 'accent';
+      case 'MEDIUM': return 'primary';
+      case 'LOW': return 'primary';
+      default: return 'primary';
+    }
+  }
+
+  openFullRiskDialog() {
+    const risk = this.sponsorRisk();
+    if (risk) {
+      this.dialog.open(SponsorRiskDialogComponent, {
+        width: '600px',
+        data: { sponsorId: risk.sponsorId }
+      });
+    }
+  }
 
   ngOnInit() {
     this.loadData();
@@ -48,7 +145,11 @@ export class SponsorProfilesComponent implements OnInit {
     this.loading.set(true);
     this.sponsorService.getSponsors().subscribe({
       next: data => {
-        this.sponsors = data;
+        this.sponsors.set(data);
+        if (this.selectedSponsorId) {
+          const selected = data.find(sponsor => sponsor.id === this.selectedSponsorId) || null;
+          this.selectedSponsor.set(selected);
+        }
         this.loading.set(false);
       },
       error: () => {
@@ -57,9 +158,50 @@ export class SponsorProfilesComponent implements OnInit {
       }
     });
     this.sponsorService.getSponsorStats().subscribe({
-      next: data => this.stats = data,
+      next: data => this.stats.set(data),
       error: () => {}
     });
+  }
+
+  clearFilters() {
+    this.searchTerm.set('');
+    this.selectedTiers.set([]);
+    this.selectedStatus.set('ALL');
+    this.sortBy.set('NAME_AZ');
+  }
+
+  isSponsorActive(sponsor: any): boolean {
+    return this.normalizeStatus(sponsor?.status) === 'ACTIVE';
+  }
+
+  isSponsorExpiringSoon(sponsor: any): boolean {
+    return this.normalizeStatus(sponsor?.status) === 'EXPIRING_SOON';
+  }
+
+  private compareSponsors(left: any, right: any): number {
+    switch (this.sortBy()) {
+      case 'VALUE_DESC':
+        return this.getNumericValue(right.totalValue) - this.getNumericValue(left.totalValue);
+      case 'CONTRACTS_DESC':
+        return this.getNumericValue(right.activeContractsCount ?? right.activeContracts) - this.getNumericValue(left.activeContractsCount ?? left.activeContracts);
+      case 'ATHLETES_DESC':
+        return this.getNumericValue(right.athletesCount) - this.getNumericValue(left.athletesCount);
+      case 'NAME_AZ':
+      default:
+        return String(left?.name || '').localeCompare(String(right?.name || ''));
+    }
+  }
+
+  private normalizeTier(tier: string | undefined): string {
+    return String(tier || '').toUpperCase().replace(/\s+PARTNER$/, '');
+  }
+
+  private normalizeStatus(status: string | undefined): string {
+    return String(status || '').toUpperCase().replace(/\s+/g, '_');
+  }
+
+  private getNumericValue(value: any): number {
+    return Number(value || 0);
   }
 
   openAddDialog() {

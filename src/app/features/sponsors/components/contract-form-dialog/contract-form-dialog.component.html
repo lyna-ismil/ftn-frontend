@@ -1,0 +1,88 @@
+<h2 mat-dialog-title>{{ isEditMode ? 'Edit Contract' : 'Create New Contract' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <mat-dialog-content class="form-dialog-content">
+    <div class="form-grid">
+      
+      <!-- Contract Type -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Contract Type</mat-label>
+        <mat-select formControlName="contractType">
+          <mat-option value="GENERAL">General/Other</mat-option>
+          <mat-option value="ATHLETE">Athlete Sponsorship</mat-option>
+          <mat-option value="COMPETITION">Event/Competition Sponsorship</mat-option>
+          <mat-option value="PFE">PFE Grant</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Autocomplete Subject Selection (Conditionally Visible) -->
+      <mat-form-field appearance="outline" class="full-width" *ngIf="form.get('contractType')?.value !== 'GENERAL'">
+        <mat-label>
+          {{ form.get('contractType')?.value === 'ATHLETE' ? 'Select Athlete' :
+             form.get('contractType')?.value === 'COMPETITION' ? 'Select Event' :
+             'Select PFE Grant' }}
+        </mat-label>
+        <input 
+          type="text" 
+          placeholder="Start typing to search..." 
+          matInput 
+          formControlName="subjectSearch" 
+          [matAutocomplete]="auto">
+        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onSubjectSelected($event)">
+          <mat-option *ngFor="let option of filteredSubjects()" [value]="option">
+            {{ option.name }}
+          </mat-option>
+        </mat-autocomplete>
+      </mat-form-field>
+
+      <!-- Date Range (Start & End) -->
+      <div class="flex-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Start Date</mat-label>
+          <input matInput [matDatepicker]="startPicker" formControlName="startDate">
+          <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+          <mat-datepicker #startPicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>End Date</mat-label>
+          <input matInput [matDatepicker]="endPicker" formControlName="endDate">
+          <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+          <mat-datepicker #endPicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+
+      <!-- Financial Value & Status -->
+      <div class="flex-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Contract Value (TND)</mat-label>
+          <input matInput type="number" formControlName="value" min="0">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="DRAFT">Draft</mat-option>
+            <mat-option value="ACTIVE">Active</mat-option>
+            <mat-option value="EXPIRED">Expired</mat-option>
+            <mat-option value="TERMINATED">Terminated</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Description -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Notes & Description</mat-label>
+        <textarea matInput rows="4" formControlName="description" placeholder="Specify terms, notes, and milestones..."></textarea>
+      </mat-form-field>
+
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || loading()">
+      {{ isEditMode ? 'Save Changes' : 'Create Contract' }}
+    </button>
+  </mat-dialog-actions>
+</form>

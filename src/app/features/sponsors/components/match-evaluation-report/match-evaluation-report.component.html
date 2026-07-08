@@ -1,0 +1,149 @@
+<div class="report-container" *ngIf="evaluationData" #reportContent>
+  
+  <div class="header-actions">
+    <button mat-stroked-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon> Back to Pool
+    </button>
+    <div class="actions">
+      <button mat-button color="primary" (click)="exportPdf()">
+        <mat-icon>download</mat-icon> Export PDF
+      </button>
+      <button mat-flat-button color="primary" (click)="proposeMatch()">
+        <mat-icon>send</mat-icon> Propose Match
+      </button>
+    </div>
+  </div>
+
+  <div class="report-content">
+    
+    <!-- Hero / Title Section -->
+    <div class="report-hero">
+      <div class="profiles">
+        <div class="profile sponsor">
+          <img [src]="evaluationData.sponsorLogoUrl || 'assets/default-logo.png'" alt="Sponsor">
+          <h3>{{evaluationData.sponsorName || 'Sponsor'}}</h3>
+        </div>
+        <div class="match-icon">
+          <mat-icon>handshake</mat-icon>
+        </div>
+        <div class="profile athlete">
+          <img [src]="evaluationData.athletePhotoUrl || 'assets/default-avatar.png'" alt="Athlete">
+          <h3>{{evaluationData.athleteName || 'Athlete'}}</h3>
+        </div>
+      </div>
+
+      <div class="score-card">
+        <div class="score-circle" [style.borderColor]="getScoreColor(evaluationData.matchScore)">
+          <span class="score-value" [style.color]="getScoreColor(evaluationData.matchScore)">{{evaluationData.matchScore}}</span>
+          <span class="score-label">Match Score</span>
+        </div>
+        <div class="verdict-info">
+          <h2 [style.color]="getScoreColor(evaluationData.matchScore)">{{evaluationData.verdict}}</h2>
+          <mat-chip-set>
+            <mat-chip>Confidence: {{evaluationData.confidence}}</mat-chip>
+          </mat-chip-set>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Section -->
+    <mat-card class="summary-card section-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar color="primary">psychology</mat-icon>
+        <mat-card-title>AI Evaluation Summary</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="explanation-text">{{evaluationData.explanation}}</p>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Strengths & Weaknesses Grid -->
+    <div class="sw-grid">
+      <mat-card class="section-card strengths">
+        <mat-card-header>
+          <mat-icon mat-card-avatar style="color: #10b981;">trending_up</mat-icon>
+          <mat-card-title>Strengths & Opportunities</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <ul class="styled-list">
+            <li *ngFor="let s of evaluationData.strengths">
+              <mat-icon style="color: #10b981;">check_circle</mat-icon>
+              <span>{{s}}</span>
+            </li>
+          </ul>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="section-card weaknesses">
+        <mat-card-header>
+          <mat-icon mat-card-avatar style="color: #ef4444;">warning</mat-icon>
+          <mat-card-title>Risks & Weaknesses</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <ul class="styled-list">
+            <li *ngFor="let w of evaluationData.weaknesses">
+              <mat-icon style="color: #ef4444;">error_outline</mat-icon>
+              <span>{{w}}</span>
+            </li>
+          </ul>
+          <p class="no-weaknesses" *ngIf="!evaluationData.weaknesses || evaluationData.weaknesses.length === 0">
+            No significant risks identified.
+          </p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Deep Dive: ROI & Audience -->
+    <div class="metrics-grid" *ngIf="evaluationData.potentialROI || evaluationData.audienceOverlap">
+      
+      <mat-card class="section-card metric-card" *ngIf="evaluationData.potentialROI">
+        <mat-card-header>
+          <mat-icon mat-card-avatar color="primary">monetization_on</mat-icon>
+          <mat-card-title>Potential ROI</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="metric-highlight">
+            <span class="value">{{evaluationData.potentialROI.projectedValue | number}}</span>
+            <span class="currency">{{evaluationData.potentialROI.currency}}</span>
+          </div>
+          <p>{{evaluationData.potentialROI.explanation}}</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="section-card metric-card" *ngIf="evaluationData.audienceOverlap">
+        <mat-card-header>
+          <mat-icon mat-card-avatar color="primary">groups</mat-icon>
+          <mat-card-title>Audience Overlap</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="metric-highlight">
+            <span class="value">{{evaluationData.audienceOverlap.score}}</span>
+            <span class="currency">%</span>
+          </div>
+          <p>{{evaluationData.audienceOverlap.explanation}}</p>
+        </mat-card-content>
+      </mat-card>
+
+    </div>
+
+    <!-- Key Factors Breakdown -->
+    <mat-card class="section-card factors-card" *ngIf="evaluationData.keyFactors && evaluationData.keyFactors.length > 0">
+      <mat-card-header>
+        <mat-icon mat-card-avatar color="primary">analytics</mat-icon>
+        <mat-card-title>Factor Breakdown</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="factor-list">
+          <div class="factor-item" *ngFor="let factor of evaluationData.keyFactors">
+            <div class="factor-label-row">
+              <span class="factor-name">{{factor.name}}</span>
+              <span class="factor-score">{{factor.score}}/100</span>
+            </div>
+            <mat-progress-bar mode="determinate" [value]="factor.score" [color]="factor.score >= 80 ? 'primary' : factor.score >= 50 ? 'accent' : 'warn'"></mat-progress-bar>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+  </div>
+</div>

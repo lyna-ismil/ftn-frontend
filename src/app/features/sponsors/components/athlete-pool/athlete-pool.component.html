@@ -1,0 +1,125 @@
+<div class="athlete-pool-container">
+  <!-- Sidebar Filters -->
+  <aside class="filters-sidebar">
+    <div class="sidebar-header">
+      <h3>Filters</h3>
+      <button mat-button color="warn" (click)="clearFilters()">Clear</button>
+    </div>
+
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Discipline</mat-label>
+      <mat-select [(ngModel)]="filters.discipline" (selectionChange)="applyFilters()">
+        <mat-option value="">All Disciplines</mat-option>
+        <mat-option value="Freestyle">Freestyle</mat-option>
+        <mat-option value="Butterfly">Butterfly</mat-option>
+        <mat-option value="Breaststroke">Breaststroke</mat-option>
+        <mat-option value="Backstroke">Backstroke</mat-option>
+        <mat-option value="Medley">Medley</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Gender</mat-label>
+      <mat-select [(ngModel)]="filters.gender" (selectionChange)="applyFilters()">
+        <mat-option value="">All Genders</mat-option>
+        <mat-option value="Male">Male</mat-option>
+        <mat-option value="Female">Female</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Max Rank</mat-label>
+      <input matInput type="number" [(ngModel)]="filters.rankMax" (change)="applyFilters()" placeholder="e.g. 10">
+    </mat-form-field>
+
+    <div class="filter-field slider-container">
+      <label>Age Range</label>
+      <div class="slider-inputs">
+        <mat-form-field appearance="outline">
+          <mat-label>Min</mat-label>
+          <input matInput type="number" [(ngModel)]="filters.ageMin" (change)="applyFilters()">
+        </mat-form-field>
+        <span class="separator">-</span>
+        <mat-form-field appearance="outline">
+          <mat-label>Max</mat-label>
+          <input matInput type="number" [(ngModel)]="filters.ageMax" (change)="applyFilters()">
+        </mat-form-field>
+      </div>
+    </div>
+
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Club Search</mat-label>
+      <input matInput [(ngModel)]="filters.club" (change)="applyFilters()" placeholder="e.g. Club Africain">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="pool-content">
+    <div class="pool-header">
+      <h2>Athlete Pool ({{athletes().length}})</h2>
+      
+      <div class="sort-controls">
+        <span class="sort-label">Sort by:</span>
+        <mat-form-field appearance="outline" class="sort-field">
+          <mat-select [(ngModel)]="sortOption" (selectionChange)="onSortChange()">
+            <mat-option value="rank">Rank (Highest First)</mat-option>
+            <mat-option value="points">FINA Points (Highest First)</mat-option>
+            <mat-option value="age">Age (Youngest First)</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div *ngIf="loading()" class="loading-state">
+      <mat-icon class="spinner">sync</mat-icon>
+      <p>Loading athletes...</p>
+    </div>
+
+    <div *ngIf="!loading() && athletes().length === 0" class="empty-state">
+      <mat-icon>person_off</mat-icon>
+      <p>No athletes found matching your filters.</p>
+    </div>
+
+    <div class="athlete-grid" *ngIf="!loading() && athletes().length > 0">
+      <mat-card *ngFor="let athlete of athletes()" class="athlete-card">
+        <div class="card-header">
+          <img [src]="athlete.photoUrl || 'assets/default-avatar.png'" alt="{{athlete.name}}" class="athlete-photo">
+          <div class="header-info">
+            <h3>{{athlete.name}}</h3>
+            <span class="club">{{athlete.clubAffiliation || 'Unattached'}}</span>
+          </div>
+        </div>
+
+        <mat-card-content class="card-content">
+          <div class="stats-row">
+            <div class="stat">
+              <span class="label">Rank</span>
+              <span class="value rank">#{{athlete.currentRank || '-'}}</span>
+            </div>
+            <div class="stat">
+              <span class="label">Points</span>
+              <span class="value">{{athlete.finaPoints || '-'}}</span>
+            </div>
+            <div class="stat">
+              <span class="label">Age</span>
+              <span class="value">{{athlete.age || '-'}}</span>
+            </div>
+          </div>
+
+          <div class="disciplines">
+            <mat-chip-set>
+              <mat-chip *ngIf="athlete.discipline" color="primary" selected>{{athlete.discipline}}</mat-chip>
+            </mat-chip-set>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions class="card-actions">
+          <button mat-flat-button color="primary" class="full-width-btn" (click)="evaluate(athlete.id)">
+            <mat-icon>psychology</mat-icon> Evaluate Compatibility
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </main>
+</div>

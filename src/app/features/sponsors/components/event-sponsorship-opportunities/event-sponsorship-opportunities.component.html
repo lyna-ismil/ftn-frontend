@@ -1,0 +1,132 @@
+<div class="comp-sponsorship-header">
+  <div class="header-content">
+    <h2>Event Sponsorship Opportunities</h2>
+    <p>Secure naming rights, branding, and media visibility at upcoming high-profile competitions.</p>
+  </div>
+  <div class="header-actions">
+    <mat-form-field appearance="outline" class="sponsor-selector">
+      <mat-label>Select a sponsor...</mat-label>
+      <mat-select [ngModel]="selectedSponsorId" (ngModelChange)="onSponsorSelectionChange($event)">
+        <mat-option [value]="null">Select a sponsor...</mat-option>
+        <mat-option *ngFor="let sponsor of sponsors" [value]="sponsor.id">
+          {{ sponsor.name }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-button class="browse-all-link" (click)="toggleBrowseAllEvents()">
+      {{ browseAllEvents() ? 'Show Sponsor Filter' : 'Browse All Events' }}
+    </button>
+
+    <button *ngIf="selectedSponsorId || sponsorId" mat-flat-button color="primary" class="add-button" (click)="openMatchDialog()">
+      <mat-icon>add_link</mat-icon> Match Existing Event
+    </button>
+  </div>
+</div>
+
+<div class="no-sponsor-selected" *ngIf="!browseAllEvents() && !selectedSponsorId && !sponsorId">
+  <p>Select a sponsor to view their event packages, or browse all available opportunities.</p>
+</div>
+
+<div class="events-grid" *ngIf="browseAllEvents() || sponsorId || selectedSponsorId">
+  <div class="no-events-message" *ngIf="displayedEvents().length === 0 && !loading()">
+    <p *ngIf="browseAllEvents()">No events are available yet.</p>
+    <p *ngIf="!browseAllEvents()">No suitable events found for this sponsor profile.</p>
+  </div>
+
+  <div *ngFor="let se of displayedEvents()" class="event-card">
+    
+    <div class="event-banner">
+      <div class="banner-overlay"></div>
+      <div class="banner-content">
+        <h3>{{ se.eventName }}</h3>
+        <div class="event-meta-top">
+          <span><mat-icon>calendar_today</mat-icon> {{ se.eventDate }}</span>
+          <span><mat-icon>location_on</mat-icon> {{ se.location }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="event-body">
+      <div class="sponsorship-details">
+        <div class="detail-row" *ngIf="!browseAllEvents()">
+          <span class="label">Package Type:</span>
+          <span class="value">{{ se.packageType || 'N/A' }}</span>
+        </div>
+        <div class="detail-row" *ngIf="!browseAllEvents()">
+          <span class="label">Amount:</span>
+          <span class="value">{{ se.sponsorshipAmount != null ? (se.sponsorshipAmount | number) + ' TND' : 'N/A' }}</span>
+        </div>
+        <div class="detail-row" *ngIf="!browseAllEvents()">
+          <span class="label">Status:</span>
+          <span class="value">{{ se.status || 'N/A' }}</span>
+        </div>
+        <div class="detail-row" *ngIf="browseAllEvents()">
+          <span class="label">Packages:</span>
+          <span class="value">{{ se.packages?.length || 0 }}</span>
+        </div>
+      </div>
+
+      <mat-divider style="margin: 16px 0;" *ngIf="!browseAllEvents()"></mat-divider>
+
+      <div class="ai-evaluation-section" *ngIf="!browseAllEvents() && se.aiEvaluation">
+        <div class="ai-badge-header">
+          <h4>AI Evaluation</h4>
+          <span class="ai-badge" [ngClass]="getAiBadgeClass(se.aiEvaluation.recommendation)">
+            {{ formatRecommendation(se.aiEvaluation.recommendation) }}
+          </span>
+        </div>
+        
+        <mat-accordion>
+          <mat-expansion-panel class="ai-panel">
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                View Detailed Analysis
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            
+            <div class="ai-content">
+              <p class="ai-summary">{{ se.aiEvaluation.summary }}</p>
+              
+              <div class="ai-scores">
+                <div class="score-item">
+                  <span class="score-label">ROI Score</span>
+                  <span class="score-value">{{ se.aiEvaluation.roiScore }}/100</span>
+                </div>
+                <div class="score-item">
+                  <span class="score-label">Brand Fit</span>
+                  <span class="score-value">{{ se.aiEvaluation.brandFitScore }}/100</span>
+                </div>
+                <div class="score-item">
+                  <span class="score-label">Risk Level</span>
+                  <span class="score-value">{{ se.aiEvaluation.riskLevel }}</span>
+                </div>
+                <div class="score-item">
+                  <span class="score-label">Est. Reach</span>
+                  <span class="score-value">{{ se.aiEvaluation.estimatedReach | number }}</span>
+                </div>
+              </div>
+
+              <div class="ai-factors" *ngIf="se.aiEvaluation.keyFactors?.length">
+                <strong>Key Factors:</strong>
+                <ul>
+                  <li *ngFor="let factor of se.aiEvaluation.keyFactors">{{ factor }}</li>
+                </ul>
+              </div>
+            </div>
+          </mat-expansion-panel>
+        </mat-accordion>
+      </div>
+
+    </div>
+
+    <div class="card-footer">
+      <div class="left-actions">
+        <button mat-stroked-button color="warn" class="action-btn outline" *ngIf="!browseAllEvents()" (click)="removeEvent(se.id)">Remove</button>
+      </div>
+      <div class="right-actions">
+        <button mat-flat-button color="primary" class="action-btn" (click)="viewDetails(se)">View Details</button>
+      </div>
+    </div>
+  </div>
+</div>

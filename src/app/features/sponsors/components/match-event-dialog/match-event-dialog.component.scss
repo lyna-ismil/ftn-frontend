@@ -1,0 +1,16 @@
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.full-width { width: 100%; }
+
+.ai-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ai-results {
+  h4 { margin-top: 0; color: #3f51b5; }
+}

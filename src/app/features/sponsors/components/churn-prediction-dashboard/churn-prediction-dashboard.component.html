@@ -1,0 +1,155 @@
+<div class="dashboard-container" *ngIf="!isLoading()">
+  
+  <!-- SECTION A: KPI CARDS -->
+  <div class="kpi-grid">
+    <mat-card class="kpi-card">
+      <mat-card-content>
+        <div class="kpi-header">
+          <mat-icon color="warn">warning</mat-icon>
+          <span class="kpi-title">At-Risk Sponsors</span>
+        </div>
+        <div class="kpi-value">{{ atRiskSponsors().length }}</div>
+        <div class="kpi-subtitle">Require immediate attention</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card">
+      <mat-card-content>
+        <div class="kpi-header">
+          <mat-icon color="primary">account_balance_wallet</mat-icon>
+          <span class="kpi-title">Value at Risk</span>
+        </div>
+        <div class="kpi-value">{{ totalValueAtRisk | number:'1.0-0' }} TND</div>
+        <div class="kpi-subtitle">Predicted loss next cycle</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card">
+      <mat-card-content>
+        <div class="kpi-header">
+          <mat-icon color="accent">trending_up</mat-icon>
+          <span class="kpi-title">Avg Risk Score</span>
+        </div>
+        <div class="kpi-value">{{ averageRiskScore | number:'1.2-2' }}</div>
+        <div class="kpi-subtitle">Among filtered sponsors</div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="main-content-grid">
+    
+    <!-- SECTION B: AT RISK TABLE -->
+    <mat-card class="table-card">
+      <mat-card-header>
+        <mat-card-title>At-Risk Sponsors</mat-card-title>
+        <div class="header-actions">
+          <mat-form-field appearance="outline" class="density-compact">
+            <mat-label>Min Risk</mat-label>
+            <mat-select [ngModel]="riskThreshold()" (ngModelChange)="riskThreshold.set($event); onThresholdChange()">
+              <mat-option [value]="0.3">Medium (30%)</mat-option>
+              <mat-option [value]="0.5">High (50%)</mat-option>
+              <mat-option [value]="0.7">Critical (70%)</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="refreshScoring()">
+            <mat-icon>refresh</mat-icon> Refresh Scoring
+          </button>
+        </div>
+      </mat-card-header>
+      
+      <table mat-table [dataSource]="atRiskSponsors()" class="at-risk-table">
+        
+        <ng-container matColumnDef="sponsorName">
+          <th mat-header-cell *matHeaderCellDef>Sponsor Name</th>
+          <td mat-cell *matCellDef="let row"><strong>{{ row.sponsorName }}</strong></td>
+        </ng-container>
+
+        <ng-container matColumnDef="tier">
+          <th mat-header-cell *matHeaderCellDef>Tier</th>
+          <td mat-cell *matCellDef="let row">{{ row.tier }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="churnProbability">
+          <th mat-header-cell *matHeaderCellDef>Churn Risk</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="risk-bar-container">
+              <mat-progress-bar mode="determinate" [value]="row.churnProbability * 100" 
+                [color]="getRiskColor(row.riskLevel)"></mat-progress-bar>
+              <span class="prob-text">{{ row.churnProbability | percent:'1.1-1' }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="riskLevel">
+          <th mat-header-cell *matHeaderCellDef>Level</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="risk-badge" [ngClass]="getRiskBadgeClass(row.riskLevel)">
+              {{ row.riskLevel }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="daysUntilEnd">
+          <th mat-header-cell *matHeaderCellDef>Days Left</th>
+          <td mat-cell *matCellDef="let row">{{ row.daysUntilEnd }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="totalValueTnd">
+          <th mat-header-cell *matHeaderCellDef>Value</th>
+          <td mat-cell *matCellDef="let row">{{ row.totalValueTnd | number:'1.0-0' }} TND</td>
+        </ng-container>
+        
+        <ng-container matColumnDef="predictedValueLossTnd">
+          <th mat-header-cell *matHeaderCellDef>Predicted Loss</th>
+          <td mat-cell *matCellDef="let row">{{ row.predictedValueLossTnd | number:'1.0-0' }} TND</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let row">
+            <button mat-icon-button matTooltip="View Details" (click)="viewSponsorRisk(row.sponsorId)">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button mat-icon-button matTooltip="Send Retention Email" color="primary" (click)="sendRetentionEmail(row)">
+              <mat-icon>email</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell empty-cell" colspan="8">No at-risk sponsors found for this threshold.</td>
+        </tr>
+      </table>
+      <div class="filtering-indicator" *ngIf="isFiltering()">
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        <span>Updating results...</span>
+      </div>
+    </mat-card>
+  </div>
+
+  <mat-card class="features-card" *ngIf="featureImportance().length > 0">
+    <mat-card-header>
+      <mat-card-title>What Drives Churn?</mat-card-title>
+      <mat-card-subtitle>Key factors affecting sponsor retention</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="css-chart-container">
+        <div class="chart-row" *ngFor="let item of featureImportance()">
+          <div class="chart-label">{{ item.feature }}</div>
+          <div class="chart-bar-bg">
+            <div class="chart-bar-fill" [style.width.%]="(item.importance / getMaxFeatureImportance()) * 100"></div>
+          </div>
+          <div class="chart-value">{{ item.importance | percent:'1.1-1' }}</div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<div class="loading-state" *ngIf="isLoading()">
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  <p>Loading churn prediction data...</p>
+</div>

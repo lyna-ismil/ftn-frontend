@@ -1,0 +1,225 @@
+.dashboard-container {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background-color: #f8fafc;
+  min-height: 100%;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+
+.kpi-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  
+  .kpi-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+    
+    .kpi-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  }
+  
+  .kpi-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+    
+    &.model-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.5rem;
+      
+      .status-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: #10b981;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+      }
+      
+      &.offline .status-dot {
+        background-color: #ef4444;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
+      }
+    }
+  }
+  
+  .kpi-subtitle {
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+}
+
+.main-content-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.table-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  
+  mat-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 0;
+    
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      
+      .density-compact {
+        margin-bottom: -1.34375em;
+      }
+    }
+  }
+}
+
+.at-risk-table {
+  width: 100%;
+  
+  .mat-column-sponsorName { min-width: 180px; }
+  .mat-column-tier { min-width: 100px; }
+  .mat-column-churnProbability { min-width: 150px; }
+  .mat-column-riskLevel { min-width: 120px; }
+  .mat-column-totalValueTnd { min-width: 120px; }
+  .mat-column-actions { text-align: right; justify-content: flex-end; }
+  
+  .risk-bar-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    
+    mat-progress-bar {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+    }
+    
+    .prob-text {
+      font-weight: 500;
+      min-width: 45px;
+      text-align: right;
+    }
+  }
+  
+  .risk-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    
+    &.critical { background-color: rgba(244, 67, 54, 0.14); color: #f44336; }
+    &.high { background-color: rgba(255, 152, 0, 0.14); color: #ff9800; }
+    &.medium { background-color: rgba(255, 193, 7, 0.22); color: #c68f00; }
+    &.low { background-color: rgba(76, 175, 80, 0.18); color: #4caf50; }
+  }
+  
+  .empty-cell {
+    text-align: center;
+    padding: 48px;
+    color: #64748b;
+    font-style: italic;
+  }
+}
+
+.features-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.css-chart-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+  
+  .chart-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    
+    .chart-label {
+      width: 100px;
+      font-size: 0.8rem;
+      color: #475569;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .chart-bar-bg {
+      flex: 1;
+      height: 12px;
+      background-color: #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+      
+      .chart-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #3b82f6, #6366f1);
+        border-radius: 6px;
+        transition: width 1s ease-in-out;
+      }
+    }
+    
+    .chart-value {
+      width: 45px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #0f172a;
+      text-align: left;
+    }
+  }
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 400px;
+  color: #64748b;
+  padding: 0 48px;
+  
+  mat-progress-bar {
+    width: 300px;
+    max-width: 80%;
+  }
+  
+  p {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+}

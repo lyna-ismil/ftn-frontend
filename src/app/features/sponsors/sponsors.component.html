@@ -11,17 +11,24 @@
         Profiles
       </ng-template>
       <div class="tab-content">
-        <app-sponsor-profiles></app-sponsor-profiles>
+        <app-sponsor-profiles
+          [selectedSponsorId]="selectedSponsorId()"
+          (selectedSponsorIdChange)="setSelectedSponsorId($event)">
+        </app-sponsor-profiles>
       </div>
     </mat-tab>
 
     <mat-tab>
       <ng-template mat-tab-label>
-        <mat-icon class="tab-icon">assignment</mat-icon>
-        Requests
+        <mat-icon class="tab-icon">gavel</mat-icon>
+        Contracts & Agreements
       </ng-template>
       <div class="tab-content">
-        <app-sponsorship-requests></app-sponsorship-requests>
+        <app-contracts-tab
+          [sponsorId]="selectedSponsorId()"
+          [sponsors]="sponsors()"
+          (sponsorIdChange)="setSelectedSponsorId($event)">
+        </app-contracts-tab>
       </div>
     </mat-tab>
 
@@ -30,28 +37,52 @@
         <mat-icon class="tab-icon">people_alt</mat-icon>
         Athlete Matching
       </ng-template>
-      <div class="tab-content">
-        <app-athlete-matching></app-athlete-matching>
+      <div class="tab-content matching-tab-content">
+        <ng-container *ngIf="viewMode() === 'pool'">
+          <div class="matching-header-actions">
+            <mat-form-field appearance="outline" class="sponsor-select">
+              <mat-label>Select Sponsor for Evaluation</mat-label>
+              <mat-select [ngModel]="selectedSponsorId()" (ngModelChange)="selectedSponsorId.set($event)">
+                <mat-option *ngFor="let sponsor of sponsors()" [value]="sponsor.id">
+                  {{ sponsor.name }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <app-athlete-pool (evaluateClick)="onEvaluate($event)"></app-athlete-pool>
+        </ng-container>
+
+        <ng-container *ngIf="viewMode() === 'report'">
+          <app-match-evaluation-report 
+            [evaluationData]="evaluationData()" 
+            (back)="onBackToPool()">
+          </app-match-evaluation-report>
+        </ng-container>
       </div>
     </mat-tab>
 
     <mat-tab>
       <ng-template mat-tab-label>
         <mat-icon class="tab-icon">emoji_events</mat-icon>
-        Competitions
+        Event Sponsorship Opportunities
       </ng-template>
       <div class="tab-content">
-        <app-competition-sponsorship></app-competition-sponsorship>
+        <app-event-sponsorship-opportunities 
+          [sponsorId]="selectedSponsorId()"
+          [sponsorName]="selectedSponsorName"
+          [sponsors]="sponsors()"
+          (sponsorIdChange)="setSelectedSponsorId($event)">
+        </app-event-sponsorship-opportunities>
       </div>
     </mat-tab>
 
     <mat-tab>
       <ng-template mat-tab-label>
-        <mat-icon class="tab-icon">insights</mat-icon>
-        Analytics
+        <mat-icon class="tab-icon">psychology</mat-icon>
+        Churn Prediction
       </ng-template>
       <div class="tab-content">
-        <app-sponsorship-analytics></app-sponsorship-analytics>
+        <app-churn-prediction-dashboard></app-churn-prediction-dashboard>
       </div>
     </mat-tab>
   </mat-tab-group>

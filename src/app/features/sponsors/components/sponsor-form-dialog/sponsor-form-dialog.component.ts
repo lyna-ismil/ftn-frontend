@@ -47,6 +47,7 @@ export class SponsorFormDialogComponent {
     athletesCount: [0],
     competitionsCount: [0],
     startDate: [''],
+    endDate: [''],
     totalValue: [0]
   });
 

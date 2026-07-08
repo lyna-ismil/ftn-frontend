@@ -1,0 +1,180 @@
+<div class="detail-dialog-container" *ngIf="contract()">
+  
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-left">
+      <div class="number-tag">
+        <mat-icon>gavel</mat-icon>
+        <span>{{ contract().contractNumber }}</span>
+      </div>
+      <h2 mat-dialog-title class="dialog-title">Contract Details</h2>
+    </div>
+    <div class="header-right">
+      <span class="status-badgeLarge" [ngClass]="contract().status.toLowerCase()">
+        {{ contract().status }}
+      </span>
+      <button mat-icon-button mat-dialog-close>
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <mat-dialog-content class="dialog-content-scroll">
+    <div class="details-layout">
+      
+      <!-- Left Column: Metadata & Document Management -->
+      <div class="left-col">
+        
+        <!-- Metadata Card -->
+        <div class="section-card">
+          <h3>General Information</h3>
+          <div class="metadata-grid">
+            <div class="meta-item">
+              <span class="label">Sponsor:</span>
+              <span class="value">{{ contract().sponsorName }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="label">Contract Type:</span>
+              <span class="value">{{ contract().contractType }}</span>
+            </div>
+            <div class="meta-item" *ngIf="contract().subjectName">
+              <span class="label">Subject Target:</span>
+              <span class="value">{{ contract().subjectName }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="label">Start Date:</span>
+              <span class="value">{{ contract().startDate | date }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="label">End Date:</span>
+              <span class="value">{{ contract().endDate | date }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="label">Total Value:</span>
+              <span class="value highlight-value">{{ contract().value | number:'1.2-2' }} {{ contract().currency }}</span>
+            </div>
+          </div>
+          
+          <div class="description-block" *ngIf="contract().description">
+            <span class="label">Description / Scope:</span>
+            <p class="description-text">{{ contract().description }}</p>
+          </div>
+        </div>
+
+        <!-- Document Section -->
+        <div class="section-card document-card">
+          <h3>Document Attachment</h3>
+          
+          <div class="file-uploader" *ngIf="!contract().documentUrl">
+            <mat-icon class="upload-icon">cloud_upload</mat-icon>
+            <p class="upload-title">No contract document uploaded</p>
+            <p class="upload-subtitle">PDF format up to 10MB only</p>
+            <input type="file" #fileInput style="display: none" (change)="onFileSelected($event)" accept="application/pdf">
+            <button mat-flat-button color="accent" (click)="fileInput.click()" [disabled]="loading()">
+              Upload PDF Contract
+            </button>
+          </div>
+
+          <div class="file-attached" *ngIf="contract().documentUrl">
+            <div class="file-info">
+              <mat-icon class="pdf-icon">picture_as_pdf</mat-icon>
+              <div class="info-text">
+                <span class="filename">Sponsorship_Agreement_{{ contract().contractNumber }}.pdf</span>
+                <span class="size">Document matches status: {{ contract().status }}</span>
+              </div>
+            </div>
+            <div class="file-actions">
+              <button mat-stroked-button (click)="downloadDocument()">
+                <mat-icon>download</mat-icon> Download
+              </button>
+              <input type="file" #reFileInput style="display: none" (change)="onFileSelected($event)" accept="application/pdf">
+              <button mat-button (click)="reFileInput.click()" [disabled]="loading()">
+                Replace Document
+              </button>
+            </div>
+          </div>
+          
+          <div class="loader-spinner" *ngIf="loading()">
+            <mat-spinner diameter="30"></mat-spinner>
+            <span>Processing document upload...</span>
+          </div>
+        </div>
+
+        <!-- Actions panel -->
+        <div class="section-card quick-actions-card">
+          <h3>Workflow Actions</h3>
+          <div class="action-buttons">
+            <div class="status-modifier">
+              <mat-form-field appearance="outline">
+                <mat-label>Change Status</mat-label>
+                <mat-select [ngModel]="contract().status" (ngModelChange)="changeStatus($event)">
+                  <mat-option value="DRAFT">Draft</mat-option>
+                  <mat-option value="ACTIVE" [disabled]="!contract().documentUrl">Active (Requires PDF)</mat-option>
+                  <mat-option value="EXPIRED">Expired</mat-option>
+                  <mat-option value="TERMINATED">Terminated</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            
+            <button mat-flat-button color="primary" class="action-btn" (click)="toggleRenewForm()">
+              <mat-icon>autorenew</mat-icon> Renew Contract
+            </button>
+          </div>
+
+          <!-- Renewal form -->
+          <div class="renewal-form-panel" *ngIf="showRenewForm()">
+            <h4>Contract Renewal Details</h4>
+            <div class="form-rows">
+              <mat-form-field appearance="outline">
+                <mat-label>New End Date</mat-label>
+                <input matInput [matDatepicker]="renewPicker" [(ngModel)]="newEndDate">
+                <mat-datepicker-toggle matIconSuffix [for]="renewPicker"></mat-datepicker-toggle>
+                <mat-datepicker #renewPicker></mat-datepicker>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>New Contract Value (TND)</mat-label>
+                <input matInput type="number" [(ngModel)]="newValue">
+              </mat-form-field>
+            </div>
+            <div class="form-actions">
+              <button mat-button (click)="toggleRenewForm()">Cancel</button>
+              <button mat-flat-button color="accent" (click)="submitRenewal()">Confirm Renewal</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: AI Analysis Panel -->
+      <div class="right-col">
+        <div class="section-card ai-section-card">
+          <div class="ai-card-header">
+            <h3>AI Clause Analyzer</h3>
+            <button mat-flat-button color="accent" 
+                    (click)="analyzeWithAI()" 
+                    [disabled]="!contract().documentUrl || analyzing()">
+              <mat-icon>psychology</mat-icon>
+              {{ analyzing() ? 'Analyzing PDF...' : 'Run AI Analysis' }}
+            </button>
+          </div>
+
+          <div class="no-ai-data" *ngIf="!aiAnalysisResult() && !analyzing()">
+            <mat-icon>help_outline</mat-icon>
+            <p>No AI analysis has been performed for this contract yet.</p>
+            <p class="sub">Upload a PDF agreement and click the button to extract clauses, risk assessments, key milestones, and financial summaries.</p>
+          </div>
+
+          <div class="ai-analyzing-loader" *ngIf="analyzing()">
+            <mat-spinner diameter="50"></mat-spinner>
+            <p>Analyzing document content...</p>
+            <p class="sub">Llama 3.3 is reading clauses, analyzing deliverables, identifying legal risks, and extracting financial terms.</p>
+          </div>
+
+          <app-ai-analysis-panel [analysis]="aiAnalysisResult()" *ngIf="aiAnalysisResult() && !analyzing()"></app-ai-analysis-panel>
+        </div>
+      </div>
+
+    </div>
+  </mat-dialog-content>
+</div>

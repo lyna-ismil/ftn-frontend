@@ -1,11 +1,35 @@
 import { Routes } from '@angular/router';
 import { LayoutComponent } from './layout/layout.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
+  // ── Redirects ──────────────────────────────────────────────────────────
   {
     path: '',
+    pathMatch: 'full',
+    redirectTo: 'landing',
+  },
+
+  // ── Landing page (public) ──────────────────────────────────────────────
+  {
+    path: 'landing',
+    loadChildren: () =>
+      import('./features/landing/landing.routes').then(m => m.LANDING_ROUTES),
+  },
+
+  // ── Admin Login (public) ───────────────────────────────────────────────
+  {
+    path: 'admin-login',
+    loadComponent: () =>
+      import('./features/login/login.component').then(m => m.LoginComponent),
+  },
+
+  // ── Dashboard (admin shell) ────────────────────────────────────────────
+  {
+    path: 'admin',
     component: LayoutComponent,
+    canActivate: [authGuard],
     children: [
       {
         path: '',

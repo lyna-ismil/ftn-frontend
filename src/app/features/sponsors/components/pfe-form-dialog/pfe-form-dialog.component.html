@@ -1,0 +1,100 @@
+<h2 mat-dialog-title>{{ isEditMode ? 'Edit PFE Grant' : 'Register New PFE Grant' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <mat-dialog-content class="form-dialog-content">
+    <div class="form-grid">
+      
+      <!-- Student Info Group -->
+      <div class="group-title">Student Information</div>
+      
+      <div class="flex-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Student Name</mat-label>
+          <input matInput formControlName="studentName" required>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Student Email</mat-label>
+          <input matInput type="email" formControlName="studentEmail" required>
+        </mat-form-field>
+      </div>
+
+      <div class="flex-row">
+        <mat-form-field appearance="outline">
+          <mat-label>University / Institution</mat-label>
+          <input matInput formControlName="university" required placeholder="e.g. INSAT, SUPCOM">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Specialty / Major</mat-label>
+          <input matInput formControlName="specialty" required placeholder="e.g. Software Engineering">
+        </mat-form-field>
+      </div>
+
+      <div class="group-title" style="margin-top: 10px;">PFE Project Details</div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>PFE Project Title</mat-label>
+        <input matInput formControlName="pfeTitle" required placeholder="e.g. AI-powered Athlete Sentiment Analysis">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Project Description</mat-label>
+        <textarea matInput rows="3" formControlName="pfeDescription" placeholder="Brief details about PFE scope and objectives..."></textarea>
+      </mat-form-field>
+
+      <div class="group-title" style="margin-top: 10px;">Sponsorship & Period</div>
+
+      <!-- Dates -->
+      <div class="flex-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Start Date</mat-label>
+          <input matInput [matDatepicker]="startPicker" formControlName="startDate">
+          <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+          <mat-datepicker #startPicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>End Date</mat-label>
+          <input matInput [matDatepicker]="endPicker" formControlName="endDate">
+          <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+          <mat-datepicker #endPicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+
+      <!-- Grant & Status -->
+      <div class="flex-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Sponsor Grant (TND)</mat-label>
+          <input matInput type="number" formControlName="sponsorGrant" required min="0">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="PROPOSED">Proposed</mat-option>
+            <mat-option value="APPROVED">Approved</mat-option>
+            <mat-option value="IN_PROGRESS">In Progress</mat-option>
+            <mat-option value="COMPLETED">Completed</mat-option>
+            <mat-option value="REJECTED">Rejected</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Linked Contract Checkbox (Only on create) -->
+      <div class="linked-contract-checkbox" *ngIf="!isEditMode">
+        <mat-checkbox formControlName="createLinkedContract" color="primary">
+          Automatically create a linked contract draft in Contracts section
+        </mat-checkbox>
+      </div>
+
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || loading()">
+      {{ isEditMode ? 'Save Changes' : 'Register PFE' }}
+    </button>
+  </mat-dialog-actions>
+</form>

@@ -1,0 +1,39 @@
+.import-dialog {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.upload-area {
+  border: 2px dashed #cbd5e1;
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  color: #64748b;
+}
+
+.upload-link {
+  color: #2563eb;
+  cursor: pointer;
+}
+
+.full-width { width: 100%; }
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.analyzing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.error {
+  color: #ef4444;
+  font-weight: 600;
+}

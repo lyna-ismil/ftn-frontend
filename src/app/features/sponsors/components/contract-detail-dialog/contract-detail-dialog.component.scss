@@ -1,0 +1,387 @@
+.detail-dialog-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: #f8f9fc;
+  border-bottom: 1px solid #e5e5ea;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    .number-tag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #e0e0e0;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      color: #333;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .dialog-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+}
+
+.status-badgeLarge {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &.active {
+    background: #e2fbe5;
+    color: #1b8526;
+  }
+
+  &.draft {
+    background: #e5e5ea;
+    color: #48484a;
+  }
+
+  &.expired {
+    background: #ffe5e5;
+    color: #bf1d1d;
+  }
+
+  &.terminated {
+    background: #ffe5e5;
+    color: #bf1d1d;
+  }
+
+  &.renewed {
+    background: #e1f5fe;
+    color: #0288d1;
+  }
+}
+
+.dialog-content-scroll {
+  padding: 24px !important;
+  background: #f4f5f8;
+  height: calc(100% - 70px);
+}
+
+.details-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 24px;
+  height: 100%;
+}
+
+.left-col, .right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.section-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  border: 1px solid #f2f2f7;
+
+  h3 {
+    margin: 0 0 16px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1c1c1e;
+    border-bottom: 1px solid #f2f2f7;
+    padding-bottom: 10px;
+  }
+}
+
+.metadata-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #8e8e93;
+    text-transform: uppercase;
+  }
+
+  .value {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1c1c1e;
+  }
+
+  .highlight-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: #007aff;
+  }
+}
+
+.description-block {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f2f2f7;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  .label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #8e8e93;
+    text-transform: uppercase;
+  }
+
+  .description-text {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #48484a;
+  }
+}
+
+.file-uploader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #f8f9fc;
+  border: 2px dashed #d1d1d6;
+  border-radius: 8px;
+  text-align: center;
+
+  .upload-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    color: #8e8e93;
+    margin-bottom: 8px;
+  }
+
+  .upload-title {
+    margin: 0;
+    font-weight: 600;
+    font-size: 14px;
+    color: #1c1c1e;
+  }
+
+  .upload-subtitle {
+    margin: 4px 0 16px;
+    font-size: 11px;
+    color: #8e8e93;
+  }
+}
+
+.file-attached {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #f8f9fc;
+  border: 1px solid #e5e5ea;
+  border-radius: 8px;
+
+  .file-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .pdf-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: #ff3b30;
+    }
+
+    .info-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      .filename {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1c1c1e;
+      }
+      .size {
+        font-size: 11px;
+        color: #8e8e93;
+      }
+    }
+  }
+
+  .file-actions {
+    display: flex;
+    gap: 8px;
+  }
+}
+
+.loader-spinner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #8e8e93;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+
+  .status-modifier {
+    flex: 1;
+    mat-form-field {
+      width: 100%;
+    }
+  }
+
+  .action-btn {
+    height: 52px;
+  }
+}
+
+.renewal-form-panel {
+  margin-top: 16px;
+  padding: 16px;
+  background: #fff8e1;
+  border-radius: 8px;
+  border-left: 4px solid #ffb300;
+
+  h4 {
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #b78103;
+  }
+
+  .form-rows {
+    display: flex;
+    gap: 12px;
+    mat-form-field {
+      flex: 1;
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+  }
+}
+
+.ai-section-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .ai-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f2f2f7;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+
+    h3 {
+      border-bottom: none;
+      padding-bottom: 0;
+      margin: 0;
+    }
+  }
+}
+
+.no-ai-data {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex: 1;
+  padding: 48px 24px;
+  color: #8e8e93;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 12px;
+  }
+
+  p {
+    margin: 0;
+    font-weight: 600;
+    font-size: 15px;
+    color: #48484a;
+
+    &.sub {
+      margin-top: 8px;
+      font-weight: 400;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+  }
+}
+
+.ai-analyzing-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex: 1;
+  padding: 48px 24px;
+
+  p {
+    margin: 16px 0 0;
+    font-weight: 600;
+    font-size: 15px;
+    color: #1c1c1e;
+
+    &.sub {
+      margin-top: 8px;
+      font-weight: 400;
+      font-size: 12px;
+      color: #8e8e93;
+      max-width: 320px;
+    }
+  }
+}

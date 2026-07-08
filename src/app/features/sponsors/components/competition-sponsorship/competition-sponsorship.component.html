@@ -3,7 +3,7 @@
     <h2>Event Sponsorship Opportunities</h2>
     <p>Secure naming rights, branding, and media visibility at upcoming high-profile competitions.</p>
   </div>
-  <button mat-flat-button color="primary" class="add-button" (click)="openAddDialog()">
+  <button *ngIf="!sponsorId" mat-flat-button color="primary" class="add-button" (click)="openAddDialog()">
     <mat-icon>add</mat-icon> Add Event
   </button>
 </div>

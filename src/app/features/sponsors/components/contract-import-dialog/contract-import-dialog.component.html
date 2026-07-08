@@ -1,0 +1,32 @@
+<div class="import-dialog">
+  <h2>Import Contract PDF</h2>
+
+  <div class="upload-area" (drop)="onDrop($event)" (dragover)="onDragOver($event)">
+    <p *ngIf="!file">Drag & drop a PDF here, or <label class="upload-link">click to select<input type="file" accept="application/pdf" (change)="onFileSelected($event)" hidden></label></p>
+    <p *ngIf="file"><strong>Selected:</strong> {{ file.name }}</p>
+  </div>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Or select sponsor manually</mat-label>
+    <mat-select [(ngModel)]="selectedSponsorId">
+      <mat-option [value]="null">-- Auto-detect via AI --</mat-option>
+      <mat-option *ngFor="let s of sponsors()" [value]="s.id">{{ s.name }} ({{ s.tier }})</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <div class="error" *ngIf="errorMessage()">{{ errorMessage() }}</div>
+
+  <div class="actions">
+    <button mat-stroked-button (click)="onCancel()">Cancel</button>
+    <button mat-flat-button color="primary" (click)="onSubmit()" [disabled]="!file || isAnalyzing()">
+      <mat-icon>upload</mat-icon>
+      <span *ngIf="!isAnalyzing()">Import</span>
+      <span *ngIf="isAnalyzing()">Analyzing...</span>
+    </button>
+  </div>
+
+  <div class="analyzing" *ngIf="isAnalyzing()">
+    <mat-spinner diameter="36"></mat-spinner>
+    <p>AI is analyzing your PDF contract...</p>
+  </div>
+</div>

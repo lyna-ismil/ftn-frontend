@@ -1,0 +1,258 @@
+.contracts-tab-container {
+  padding: 16px;
+  background: #fbfbfd;
+  border-radius: 12px;
+  min-height: 500px;
+}
+
+.contracts-sub-tabs {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+}
+
+.tab-icon {
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.sub-tab-content {
+  padding: 24px;
+}
+
+.tab-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  
+  .header-text {
+    h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1c1c1e;
+    }
+    p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #8e8e93;
+    }
+  }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sponsor-selector {
+  width: 240px;
+}
+
+.no-sponsor-selected {
+  text-align: center;
+  padding: 64px 20px;
+  background: #f1f2f6;
+  border-radius: 12px;
+  border: 2px dashed #d1d1d6;
+  color: #8e8e93;
+  font-size: 16px;
+}
+
+.filters-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  
+  mat-form-field {
+    width: 200px;
+  }
+}
+
+.loader-container {
+  display: flex;
+  justify-content: center;
+  padding: 48px;
+}
+
+.no-contracts-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  color: #8e8e93;
+  
+  mat-icon {
+    font-size: 48px;
+    height: 48px;
+    width: 48px;
+    margin-bottom: 12px;
+  }
+  
+  p {
+    margin: 0;
+    font-size: 16px;
+  }
+}
+
+.contracts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.contract-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  border: 1px solid #f2f2f7;
+  transition: transform 0.2s, box-shadow 0.2s;
+  overflow: hidden;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  mat-card-header {
+    background: #fcfcfd;
+    border-bottom: 1px solid #f2f2f7;
+    padding: 16px;
+    margin: 0;
+  }
+
+  .contract-type-icon {
+    background: #e5e5ea;
+    color: #1c1c1e;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  mat-card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1c1c1e;
+  }
+
+  mat-card-subtitle {
+    margin-top: 4px;
+  }
+
+  mat-card-content {
+    padding: 20px;
+  }
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &.active {
+    background: #e2fbe5;
+    color: #1b8526;
+  }
+
+  &.draft {
+    background: #e5e5ea;
+    color: #48484a;
+  }
+
+  &.expired {
+    background: #ffe5e5;
+    color: #bf1d1d;
+  }
+
+  &.terminated {
+    background: #ffe5e5;
+    color: #bf1d1d;
+  }
+
+  &.renewed {
+    background: #e1f5fe;
+    color: #0288d1;
+  }
+}
+
+.contract-info-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+
+    .label {
+      color: #8e8e93;
+    }
+    .value {
+      font-weight: 500;
+      color: #1c1c1e;
+    }
+
+    &.value-row {
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed #e5e5ea;
+    }
+
+    .highlight {
+      font-size: 15px;
+      font-weight: 700;
+      color: #007aff;
+    }
+  }
+}
+
+.ai-summary-box {
+  margin-top: 16px;
+  background: #f8f9fc;
+  border-left: 3px solid #6366f1;
+  padding: 10px 12px;
+  border-radius: 0 8px 8px 0;
+
+  .ai-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 4px;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      color: #6366f1;
+    }
+
+    span {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #6366f1;
+    }
+  }
+
+  .ai-text {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #48484a;
+  }
+}
+
+mat-card-actions {
+  border-top: 1px solid #f2f2f7;
+  padding: 8px 16px;
+}

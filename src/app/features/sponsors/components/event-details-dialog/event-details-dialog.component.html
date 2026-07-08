@@ -1,0 +1,29 @@
+<h2 mat-dialog-title>{{ data.eventName || data.name || 'Event Details' }}</h2>
+
+<mat-dialog-content>
+  <div class="details-grid">
+    <div><strong>Date:</strong> {{ data.eventDate || 'N/A' }}</div>
+    <div><strong>Location:</strong> {{ data.location || 'N/A' }}</div>
+    <div><strong>Package Type:</strong> {{ data.packageType || 'N/A' }}</div>
+    <div>
+      <strong>Amount:</strong>
+      {{ data.sponsorshipAmount != null ? (data.sponsorshipAmount | number) + ' TND' : 'N/A' }}
+    </div>
+    <div><strong>Status:</strong> {{ data.status || 'N/A' }}</div>
+    <div *ngIf="data.sponsorName"><strong>Sponsor:</strong> {{ data.sponsorName }}</div>
+  </div>
+
+  <div *ngIf="data.description" class="section-block">
+    <strong>Description:</strong>
+    <p>{{ data.description }}</p>
+  </div>
+
+  <div *ngIf="data.benefits" class="section-block">
+    <strong>Benefits:</strong>
+    <p>{{ data.benefits }}</p>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button mat-dialog-close>Close</button>
+</mat-dialog-actions>

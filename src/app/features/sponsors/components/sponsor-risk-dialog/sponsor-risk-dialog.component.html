@@ -1,0 +1,82 @@
+<div class="dialog-header">
+  <h2 mat-dialog-title>Risk Profile: {{ data.sponsorId }}</h2>
+  <button mat-icon-button (click)="close()">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="risk-detail-dialog" *ngIf="!isLoading()">
+  
+  <!-- Risk Gauge -->
+  <div class="risk-gauge-container">
+    <div class="risk-gauge">
+      <mat-progress-spinner mode="determinate" [value]="(prediction()?.churnProbability || 0) * 100" 
+        [color]="getRiskColor(prediction()?.riskLevel)" diameter="120" strokeWidth="12">
+      </mat-progress-spinner>
+      <div class="gauge-text">
+        <span class="gauge-value">{{ prediction()?.churnProbability | percent:'1.1-1' }}</span>
+        <span class="gauge-label" [ngClass]="getRiskColor(prediction()?.riskLevel)">{{ prediction()?.riskLevel }}</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Prediction Details -->
+  <div class="prediction-details">
+    <div class="detail-item">
+      <span class="label">Will Churn:</span>
+      <span class="value" [class.warn]="prediction()?.willChurn">
+        {{ prediction()?.willChurn ? 'Yes ⚠️' : 'No ✓' }}
+      </span>
+    </div>
+    <div class="detail-item">
+      <span class="label">Expected Value (Next Cycle):</span>
+      <span class="value">{{ prediction()?.expectedValueNextTnd | number:'1.0-0' }} TND</span>
+    </div>
+    <div class="detail-item">
+      <span class="label">Model:</span>
+      <span class="value text-muted">{{ prediction()?.modelUsed }}</span>
+    </div>
+  </div>
+  
+  <!-- AI Recommendation -->
+  <mat-card class="recommendation-card">
+    <mat-card-header>
+      <mat-icon class="bulb-icon">lightbulb</mat-icon>
+      <mat-card-title>AI Recommendation</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p>{{ prediction()?.recommendation }}</p>
+    </mat-card-content>
+  </mat-card>
+  
+  <!-- Risk Factors -->
+  <mat-card class="risk-factors-card">
+    <mat-card-header>
+      <mat-icon color="warn">warning</mat-icon>
+      <mat-card-title>Top Risk Factors</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-chip-set>
+        <mat-chip *ngFor="let factor of prediction()?.topRiskFactors" class="risk-chip">
+          {{ factor }}
+        </mat-chip>
+      </mat-chip-set>
+      <div *ngIf="!prediction()?.topRiskFactors?.length" class="text-muted">
+        No significant risk factors identified.
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+</mat-dialog-content>
+
+<mat-dialog-content class="loading-state" *ngIf="isLoading()">
+  <mat-spinner diameter="40"></mat-spinner>
+  <p>Analyzing risk profile...</p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">Close</button>
+  <button mat-flat-button color="primary" *ngIf="!isLoading()">
+    <mat-icon>email</mat-icon> Send Retention Email
+  </button>
+</mat-dialog-actions>

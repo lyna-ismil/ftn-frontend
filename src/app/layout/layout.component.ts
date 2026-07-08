@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -11,6 +11,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 
 import { ChatWidgetComponent } from '../features/ai-assistant/components/chat-widget/chat-widget.component';
+import { AuthService } from '../core/services/auth.service';
 
 @Component({
   selector: 'app-layout',
@@ -34,20 +35,26 @@ import { ChatWidgetComponent } from '../features/ai-assistant/components/chat-wi
   styleUrls: ['./layout.component.scss'],
 })
 export class LayoutComponent {
+  private authService = inject(AuthService);
+
   sidenavOpened = signal(true);
   
   navItems = [
-    { label: 'Dashboard', icon: 'dashboard', route: '/' },
-    { label: 'Competitions', icon: 'sports', route: '/competitions' },
-    { label: 'Athletes', icon: 'person', route: '/athletes' },
-    { label: 'Clubs', icon: 'groups', route: '/clubs' },
-    { label: 'Rankings', icon: 'leaderboard', route: '/rankings' },
-    { label: 'Analytics', icon: 'analytics', route: '/analytics' },
-    { label: 'Sponsors', icon: 'handshake', route: '/sponsors' },
-    { label: 'AI Assistant', icon: 'smart_toy', route: '/ai-assistant' },
+    { label: 'Dashboard', icon: 'dashboard', route: '/admin' },
+    { label: 'Competitions', icon: 'sports', route: '/admin/competitions' },
+    { label: 'Athletes', icon: 'person', route: '/admin/athletes' },
+    { label: 'Clubs', icon: 'groups', route: '/admin/clubs' },
+    { label: 'Rankings', icon: 'leaderboard', route: '/admin/rankings' },
+    { label: 'Analytics', icon: 'analytics', route: '/admin/analytics' },
+    { label: 'Sponsors', icon: 'handshake', route: '/admin/sponsors' },
+    { label: 'AI Assistant', icon: 'smart_toy', route: '/admin/ai-assistant' },
   ];
 
   toggleSidebar() {
     this.sidenavOpened.update(v => !v);
+  }
+
+  logout() {
+    this.authService.logout().subscribe();
   }
 }

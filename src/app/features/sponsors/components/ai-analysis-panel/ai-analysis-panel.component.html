@@ -1,0 +1,126 @@
+<div class="ai-analysis-results-container" *ngIf="analysis">
+  
+  <div class="ai-header-badge">
+    <mat-icon>psychology</mat-icon>
+    <span>AI Contract Analysis Insights</span>
+    <span class="conf-badge">Confidence: High</span>
+  </div>
+
+  <div class="analysis-sections">
+    
+    <!-- Summary -->
+    <section class="analysis-section" *ngIf="analysis.contractSummary">
+      <h4>Executive Summary</h4>
+      <p class="summary-text">{{ analysis.contractSummary }}</p>
+    </section>
+
+    <div class="meta-row-cards">
+      <!-- Financial Card -->
+      <div class="meta-card" *ngIf="analysis.financialValue">
+        <div class="meta-card-header">
+          <mat-icon class="financial-icon">monetization_on</mat-icon>
+          <span>Financial Value</span>
+        </div>
+        <div class="meta-card-value">
+          {{ analysis.financialValue.amount | number:'1.2-2' }} {{ analysis.financialValue.currency || 'TND' }}
+        </div>
+      </div>
+
+      <!-- Duration Card -->
+      <div class="meta-card" *ngIf="analysis.duration">
+        <div class="meta-card-header">
+          <mat-icon class="duration-icon">date_range</mat-icon>
+          <span>Duration & Term</span>
+        </div>
+        <div class="meta-card-value duration-val">
+          {{ analysis.duration.start | date }} &rarr; {{ analysis.duration.end | date }}
+        </div>
+        <span class="auto-renew-indicator" *ngIf="analysis.duration.autoRenewal">
+          <mat-icon>warning</mat-icon> Auto-renewal clause detected
+        </span>
+      </div>
+    </div>
+
+    <!-- Deliverables -->
+    <section class="analysis-section" *ngIf="analysis.deliverables && analysis.deliverables.length > 0">
+      <h4>Extracted Deliverables</h4>
+      <mat-chip-set>
+        <mat-chip *ngFor="let del of analysis.deliverables" class="deliverable-chip">
+          <mat-icon matChipAvatar>assignment_turned_in</mat-icon>
+          {{ del }}
+        </mat-chip>
+      </mat-chip-set>
+    </section>
+
+    <!-- Exclusivity -->
+    <section class="analysis-section" *ngIf="analysis.exclusivity && analysis.exclusivity.exists">
+      <h4>Exclusivity Clause</h4>
+      <p class="exclusivity-text">
+        <mat-icon class="exclusivity-icon">security</mat-icon>
+        Exclusivity is established for market sector: <strong>{{ analysis.exclusivity.sector || 'General Swimming' }}</strong>.
+      </p>
+    </section>
+
+    <!-- Risks -->
+    <section class="analysis-section risks-section" *ngIf="analysis.risks && analysis.risks.length > 0">
+      <h4>⚠️ Potential Legal & Commercial Risks</h4>
+      <ul class="risks-list">
+        <li *ngFor="let risk of analysis.risks">{{ risk }}</li>
+      </ul>
+    </section>
+
+    <!-- Key Dates -->
+    <section class="analysis-section" *ngIf="analysis.keyDates && analysis.keyDates.length > 0">
+      <h4>Milestones & Key Dates</h4>
+      <mat-list>
+        <mat-list-item *ngFor="let date of analysis.keyDates">
+          <mat-icon matListItemIcon class="date-icon">event</mat-icon>
+          <span matListItemTitle>{{ date | date }}</span>
+        </mat-list-item>
+      </mat-list>
+    </section>
+
+    <!-- Clauses Table -->
+    <section class="analysis-section clauses-section" *ngIf="analysis.clauses && analysis.clauses.length > 0">
+      <h4>Extracted Clauses Breakdown</h4>
+      <table mat-table [dataSource]="analysis.clauses" class="mat-elevation-z1 clauses-table">
+        
+        <!-- Type Column -->
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef> Clause Type </th>
+          <td mat-cell *matCellDef="let element"> 
+            <span class="clause-type-tag">{{ element.clauseType || element.type }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Text Column -->
+        <ng-container matColumnDef="text">
+          <th mat-header-cell *matHeaderCellDef> Extracted Text </th>
+          <td mat-cell *matCellDef="let element" class="clause-text-cell"> 
+            {{ element.extractedText || element.text }} 
+          </td>
+        </ng-container>
+
+        <!-- Interpretation Column -->
+        <ng-container matColumnDef="interpretation">
+          <th mat-header-cell *matHeaderCellDef> AI Interpretation </th>
+          <td mat-cell *matCellDef="let element" class="clause-interpretation-cell"> 
+            {{ element.aiInterpretation || element.interpretation }} 
+          </td>
+        </ng-container>
+
+        <!-- Page Column -->
+        <ng-container matColumnDef="page">
+          <th mat-header-cell *matHeaderCellDef> Page </th>
+          <td mat-cell *matCellDef="let element"> 
+            {{ element.pageNumber || element.page || 'N/A' }} 
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </section>
+
+  </div>
+</div>

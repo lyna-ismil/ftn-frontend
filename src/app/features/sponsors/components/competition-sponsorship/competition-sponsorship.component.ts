@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, OnChanges, Input, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,10 +20,13 @@ import { EventFormDialogComponent, EventFormData } from '../event-form-dialog/ev
   templateUrl: './competition-sponsorship.component.html',
   styleUrls: ['./competition-sponsorship.component.scss']
 })
-export class CompetitionSponsorshipComponent implements OnInit {
+export class CompetitionSponsorshipComponent implements OnInit, OnChanges {
   private sponsorService = inject(SponsorService);
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
+
+  @Input() sponsorId: number | null = null;
+  @Input() sponsorName: string | null = null;
 
   events: any[] = [];
   loading = signal(false);
@@ -32,11 +35,23 @@ export class CompetitionSponsorshipComponent implements OnInit {
     this.loadData();
   }
 
+  ngOnChanges() {
+    this.loadData();
+  }
+
   loadData() {
     this.loading.set(true);
     this.sponsorService.getEvents().subscribe({
       next: data => {
-        this.events = data;
+        if (this.sponsorName) {
+          this.events = data.filter((event: any) => 
+            event.packages && event.packages.some((pkg: any) => 
+              pkg.sponsorName && pkg.sponsorName.toLowerCase() === this.sponsorName!.toLowerCase()
+            )
+          );
+        } else {
+          this.events = data;
+        }
         this.loading.set(false);
       },
       error: () => {

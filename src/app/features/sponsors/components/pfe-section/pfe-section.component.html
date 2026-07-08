@@ -1,0 +1,110 @@
+<div class="pfe-section-container">
+  <div class="section-header">
+    <div class="header-desc">
+      <h3>PFE Grants & Student Sponsorships</h3>
+      <p>Fund student graduation projects as part of corporate social responsibility and academic partnerships.</p>
+    </div>
+    <button mat-flat-button color="primary" (click)="openAddDialog()" [disabled]="!sponsorId">
+      <mat-icon>school</mat-icon> Add PFE Grant
+    </button>
+  </div>
+
+  <div class="no-sponsor-selected" *ngIf="!sponsorId">
+    <p>Please select a sponsor from the dropdown to view active PFE grants.</p>
+  </div>
+
+  <ng-container *ngIf="sponsorId">
+    <div class="loader-spinner" *ngIf="loading()">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+
+    <div class="empty-state" *ngIf="pfes().length === 0 && !loading()">
+      <mat-icon>school</mat-icon>
+      <p>No PFE sponsorships registered for this sponsor yet.</p>
+    </div>
+
+    <table mat-table [dataSource]="pfes()" class="mat-elevation-z2 pfe-table" *ngIf="pfes().length > 0 && !loading()">
+      
+      <!-- Student Name Column -->
+      <ng-container matColumnDef="studentName">
+        <th mat-header-cell *matHeaderCellDef> Student Name </th>
+        <td mat-cell *matCellDef="let element" class="bold-cell">
+          {{ element.studentName }}
+          <span class="email-subtext" *ngIf="element.studentEmail">{{ element.studentEmail }}</span>
+        </td>
+      </ng-container>
+
+      <!-- University Column -->
+      <ng-container matColumnDef="university">
+        <th mat-header-cell *matHeaderCellDef> University </th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.university }}
+          <span class="specialty-sub" *ngIf="element.specialty">{{ element.specialty }}</span>
+        </td>
+      </ng-container>
+
+      <!-- PFE Title Column -->
+      <ng-container matColumnDef="pfeTitle">
+        <th mat-header-cell *matHeaderCellDef> PFE Project Title </th>
+        <td mat-cell *matCellDef="let element" class="pfe-title-cell" [title]="element.pfeDescription || ''">
+          {{ element.pfeTitle }}
+        </td>
+      </ng-container>
+
+      <!-- Grant Column -->
+      <ng-container matColumnDef="sponsorGrant">
+        <th mat-header-cell *matHeaderCellDef> Grant Value </th>
+        <td mat-cell *matCellDef="let element" class="grant-value-cell">
+          {{ element.sponsorGrant | number:'1.2-2' }} TND
+        </td>
+      </ng-container>
+
+      <!-- Status Column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef> Status </th>
+        <td mat-cell *matCellDef="let element">
+          <span class="pfe-status-badge" [ngClass]="element.status.toLowerCase()">
+            {{ element.status }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Period Column -->
+      <ng-container matColumnDef="period">
+        <th mat-header-cell *matHeaderCellDef> Period </th>
+        <td mat-cell *matCellDef="let element" class="date-cell">
+          {{ element.startDate | date }} &rarr; {{ element.endDate | date }}
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef> Actions </th>
+        <td mat-cell *matCellDef="let element">
+          <div class="actions-buttons-row">
+            <button mat-icon-button [matMenuTriggerFor]="statusMenu" title="Change Status">
+              <mat-icon>check_circle_outline</mat-icon>
+            </button>
+            <mat-menu #statusMenu="matMenu">
+              <button mat-menu-item (click)="changeStatus(element, 'PROPOSED')">Proposed</button>
+              <button mat-menu-item (click)="changeStatus(element, 'APPROVED')">Approved</button>
+              <button mat-menu-item (click)="changeStatus(element, 'IN_PROGRESS')">In Progress</button>
+              <button mat-menu-item (click)="changeStatus(element, 'COMPLETED')">Completed</button>
+              <button mat-menu-item (click)="changeStatus(element, 'REJECTED')">Rejected</button>
+            </mat-menu>
+
+            <button mat-icon-button (click)="editPfe(element)" title="Edit">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deletePfe(element)" title="Delete">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+  </ng-container>
+</div>

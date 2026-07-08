@@ -5,41 +5,91 @@
   </button>
 </div>
 
+<div class="filter-bar">
+  <mat-form-field appearance="outline" class="filter-field search-field">
+    <mat-label>Search by name</mat-label>
+    <input matInput [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" placeholder="Search sponsors">
+    <mat-icon matPrefix>search</mat-icon>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="filter-field">
+    <mat-label>Partner Tier</mat-label>
+    <mat-select multiple [ngModel]="selectedTiers()" (ngModelChange)="selectedTiers.set($event)">
+      <mat-option value="PLATINUM">Platinum Partner</mat-option>
+      <mat-option value="GOLD">Gold Partner</mat-option>
+      <mat-option value="SILVER">Silver Partner</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="filter-field">
+    <mat-label>Status</mat-label>
+    <mat-select [ngModel]="selectedStatus()" (ngModelChange)="selectedStatus.set($event)">
+      <mat-option value="ALL">All</mat-option>
+      <mat-option value="ACTIVE">Active</mat-option>
+      <mat-option value="EXPIRING_SOON">Expiring Soon</mat-option>
+      <mat-option value="EXPIRED">Expired</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="filter-field">
+    <mat-label>Sort by</mat-label>
+    <mat-select [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)">
+      <mat-option value="NAME_AZ">Name A-Z</mat-option>
+      <mat-option value="VALUE_DESC">Total Value High-Low</mat-option>
+      <mat-option value="CONTRACTS_DESC">Active Contracts High-Low</mat-option>
+      <mat-option value="ATHLETES_DESC">Athletes Sponsored High-Low</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <button *ngIf="hasActiveFilters()" mat-stroked-button class="clear-button" (click)="clearFilters()">Clear Filters</button>
+</div>
+
+<div class="results-meta" *ngIf="hasActiveFilters()">
+  Showing {{ filteredSponsors().length }} of {{ sponsors().length }} sponsors
+</div>
+
 <!-- KPI Stats Section -->
 <div class="stats-grid">
   <div class="stat-card">
     <div class="stat-icon-wrapper"><mat-icon>storefront</mat-icon></div>
     <div class="stat-content">
       <p class="stat-label">Total Sponsors</p>
-      <h3 class="stat-value">{{ stats.totalSponsors }}</h3>
+      <h3 class="stat-value">{{ stats().totalSponsors }}</h3>
     </div>
   </div>
   <div class="stat-card">
     <div class="stat-icon-wrapper active"><mat-icon>verified</mat-icon></div>
     <div class="stat-content">
       <p class="stat-label">Active Sponsorships</p>
-      <h3 class="stat-value">{{ stats.activeSponsorships }}</h3>
+      <h3 class="stat-value">{{ stats().activeSponsorships }}</h3>
     </div>
   </div>
   <div class="stat-card">
     <div class="stat-icon-wrapper value"><mat-icon>payments</mat-icon></div>
     <div class="stat-content">
       <p class="stat-label">Total Value (TND)</p>
-      <h3 class="stat-value">{{ stats.totalValue | number }}</h3>
+      <h3 class="stat-value">{{ stats().totalValue | number }}</h3>
     </div>
   </div>
   <div class="stat-card">
     <div class="stat-icon-wrapper athletes"><mat-icon>groups</mat-icon></div>
     <div class="stat-content">
       <p class="stat-label">Sponsored Athletes</p>
-      <h3 class="stat-value">{{ stats.sponsoredAthletes }}</h3>
+      <h3 class="stat-value">{{ stats().sponsoredAthletes }}</h3>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon-wrapper"><mat-icon>gavel</mat-icon></div>
+    <div class="stat-content">
+      <p class="stat-label">Active Contracts</p>
+      <h3 class="stat-value">{{ stats().activeContractsCount }}</h3>
     </div>
   </div>
 </div>
 
 <!-- Sponsor Cards Grid -->
 <div class="sponsors-grid">
-  <div *ngFor="let sponsor of sponsors" class="enterprise-sponsor-card">
+  <div *ngFor="let sponsor of filteredSponsors()" class="enterprise-sponsor-card" [class.selected]="selectedSponsorId === sponsor.id" (click)="selectSponsor(sponsor)">
     <!-- Card Header -->
     <div class="card-header">
       <div class="sponsor-logo" [style.background-image]="'url(' + sponsor.logoUrl + ')'"></div>
@@ -57,6 +107,21 @@
         {{ sponsor.tier }} Partner
       </div>
       <p class="sponsor-description">{{ sponsor.description }}</p>
+      
+      <!-- Mini Risk Card (Visible when this sponsor is selected and risk data loaded) -->
+      <div class="risk-mini-card" *ngIf="selectedSponsor()?.id === sponsor.id && sponsorRisk()">
+        <div class="risk-mini-header">
+          <mat-icon [color]="getRiskColor(sponsorRisk()?.riskLevel)">warning</mat-icon>
+          <span class="risk-level" [ngClass]="getRiskColor(sponsorRisk()?.riskLevel)">
+            {{ sponsorRisk()?.riskLevel }} RISK
+          </span>
+        </div>
+        <mat-progress-bar mode="determinate" [value]="(sponsorRisk()?.churnProbability || 0) * 100" 
+          [color]="getRiskColor(sponsorRisk()?.riskLevel)"></mat-progress-bar>
+        <p class="risk-prob">{{ sponsorRisk()?.churnProbability | percent:'1.1-1' }} churn probability</p>
+        <p class="risk-rec">{{ sponsorRisk()?.recommendation || 'No recommendation available.' }}</p>
+        <button mat-button color="primary" class="full-width" (click)="$event.stopPropagation(); openFullRiskDialog()">View Full Analysis</button>
+      </div>
     </div>
 
     <mat-divider></mat-divider>

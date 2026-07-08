@@ -1,0 +1,151 @@
+<div class="contracts-tab-container">
+  <mat-tab-group class="contracts-sub-tabs" animationDuration="200ms">
+    
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">description</mat-icon>
+        Sponsorship Contracts
+      </ng-template>
+      
+      <div class="sub-tab-content">
+        <!-- Header -->
+        <div class="tab-header">
+          <div class="header-text">
+            <h2>Contracts & Agreements</h2>
+            <p>Manage legal documents, active values, and run AI clause analysis.</p>
+          </div>
+          <div class="header-actions">
+            <mat-form-field appearance="outline" class="sponsor-selector">
+              <mat-label>Select a sponsor...</mat-label>
+              <mat-select [ngModel]="selectedSponsorId" (ngModelChange)="onSponsorSelectionChange($event)">
+                <mat-option [value]="null">Select a sponsor...</mat-option>
+                <mat-option *ngFor="let sponsor of sponsors" [value]="sponsor.id">
+                  {{ sponsor.name }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <button mat-flat-button color="primary" (click)="openCreateDialog()" [disabled]="!sponsorId">
+              <mat-icon>add</mat-icon> New Contract
+            </button>
+            <button mat-stroked-button color="accent" (click)="openImportDialog()">
+              <mat-icon>upload_file</mat-icon> Import PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Warning if no sponsor is selected -->
+        <div class="no-sponsor-selected" *ngIf="!sponsorId">
+          <p>Select a sponsor to view their contracts.</p>
+        </div>
+
+        <ng-container *ngIf="sponsorId">
+          <!-- Filters -->
+          <div class="filters-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Status</mat-label>
+              <mat-select [(ngModel)]="filterStatus" (selectionChange)="applyFilters()">
+                <mat-option value="">All Statuses</mat-option>
+                <mat-option value="ACTIVE">Active</mat-option>
+                <mat-option value="DRAFT">Draft</mat-option>
+                <mat-option value="EXPIRED">Expired</mat-option>
+                <mat-option value="TERMINATED">Terminated</mat-option>
+                <mat-option value="RENEWED">Renewed</mat-option>
+              </mat-select>
+            </mat-form-field>
+            
+            <mat-form-field appearance="outline">
+              <mat-label>Type</mat-label>
+              <mat-select [(ngModel)]="filterType" (selectionChange)="applyFilters()">
+                <mat-option value="">All Types</mat-option>
+                <mat-option value="ATHLETE">Athlete</mat-option>
+                <mat-option value="COMPETITION">Competition</mat-option>
+                <mat-option value="PFE">PFE</mat-option>
+                <mat-option value="GENERAL">General</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <!-- Loader -->
+          <div class="loader-container" *ngIf="loading()">
+            <mat-spinner diameter="40"></mat-spinner>
+          </div>
+
+          <!-- Empty state -->
+          <div class="no-contracts-message" *ngIf="contracts().length === 0 && !loading()">
+            <mat-icon>folder_open</mat-icon>
+            <p>No contracts found matching the selected filters.</p>
+          </div>
+
+          <!-- Contract Cards Grid -->
+          <div class="contracts-grid" *ngIf="contracts().length > 0 && !loading()">
+            <mat-card *ngFor="let contract of contracts()" class="contract-card">
+              <mat-card-header>
+                <mat-icon mat-card-avatar class="contract-type-icon">
+                  {{ contract.contractType === 'ATHLETE' ? 'sports' : 
+                     contract.contractType === 'COMPETITION' ? 'emoji_events' : 
+                     contract.contractType === 'PFE' ? 'school' : 'description' }}
+                </mat-icon>
+                <mat-card-title>{{ contract.contractNumber }}</mat-card-title>
+                <mat-card-subtitle>
+                  <span class="status-badge" [ngClass]="contract.status.toLowerCase()">
+                    {{ contract.status }}
+                  </span>
+                </mat-card-subtitle>
+              </mat-card-header>
+              
+              <mat-card-content>
+                <div class="contract-info-rows">
+                  <div class="info-row">
+                    <span class="label">Type:</span>
+                    <span class="value">{{ contract.contractType }}</span>
+                  </div>
+                  <div class="info-row" *ngIf="contract.subjectName">
+                    <span class="label">Subject:</span>
+                    <span class="value">{{ contract.subjectName }}</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="label">Period:</span>
+                    <span class="value">{{ contract.startDate | date }} → {{ contract.endDate | date }}</span>
+                  </div>
+                  <div class="info-row value-row">
+                    <span class="label">Value:</span>
+                    <span class="value highlight">{{ contract.value | number:'1.2-2' }} {{ contract.currency }}</span>
+                  </div>
+                </div>
+                
+                <div *ngIf="contract.aiSummary" class="ai-summary-box">
+                  <div class="ai-header">
+                    <mat-icon>psychology</mat-icon>
+                    <span>AI Synopsis</span>
+                  </div>
+                  <p class="ai-text">{{ contract.aiSummary | slice:0:120 }}...</p>
+                </div>
+              </mat-card-content>
+              
+              <mat-card-actions align="end">
+                <button mat-stroked-button (click)="viewDetails(contract)">View Details</button>
+                <button mat-icon-button (click)="editContract(contract)" title="Edit">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" (click)="deleteContract(contract)" title="Delete">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </mat-card-actions>
+            </mat-card>
+          </div>
+        </ng-container>
+      </div>
+    </mat-tab>
+
+    <mat-tab [disabled]="!sponsorId">
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">school</mat-icon>
+        PFE Grants
+      </ng-template>
+      <div class="sub-tab-content">
+        <app-pfe-section [sponsorId]="sponsorId"></app-pfe-section>
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+</div>
